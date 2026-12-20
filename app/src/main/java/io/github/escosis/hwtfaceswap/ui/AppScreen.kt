@@ -106,7 +106,7 @@ fun WanJingApp(
         var discoveryQuery by rememberSaveable { mutableStateOf("") }
         var discoveryPick by remember { mutableStateOf<NearbyWatch?>(null) }
         var shownNotice by remember { mutableLongStateOf(state.noticeSerial) }
-        val tabs = remember { listOf("主页", "设备", "表盘", "设置") }
+        val tabs = remember { listOf("Beranda", "Perangkat", "Tampilan", "Pengaturan") }
         val homeIcon = ImageVector.vectorResource(R.drawable.ic_home)
         val settingsIcon = ImageVector.vectorResource(R.drawable.ic_settings)
         val icons = listOf(homeIcon, WatchIcons.Watch, WatchIcons.Faces, settingsIcon)
@@ -258,14 +258,14 @@ fun WanJingApp(
                     modifier = Modifier.fillMaxSize().padding(paddingValues).consumeWindowInsets(paddingValues),
                 ) { page ->
                     when(page) {
-                        0 -> CollapsingPage("腕镜") { insets, scrollModifier ->
+                        0 -> CollapsingPage("WristMirror") { insets, scrollModifier ->
                             HomeScreen(
                                 normalUiState, insets,
                                 onOpenStatus = { destination, requestCurrent -> navigateToTab(destination, requestCurrent) },
                                 scrollModifier = scrollModifier,
                             )
                         }
-                        1 -> CollapsingPage("设备") { insets, scrollModifier ->
+                        1 -> CollapsingPage("Perangkat") { insets, scrollModifier ->
                             DeviceScreen(
                                 normalUiState, actions, insets, onScan, onConnect,
                                 onOpenFaces = { onTabClick(2) },
@@ -277,10 +277,10 @@ fun WanJingApp(
                                 scrollModifier = scrollModifier,
                             )
                         }
-                        2 -> CollapsingPage("表盘") { insets, scrollModifier ->
+                        2 -> CollapsingPage("Tampilan Jam") { insets, scrollModifier ->
                             FacesScreen(normalUiState, actions, insets, onPickHwt, scrollModifier)
                         }
-                        3 -> CollapsingPage("设置") { insets, scrollModifier ->
+                        3 -> CollapsingPage("Pengaturan") { insets, scrollModifier ->
                             SettingsScreen(
                                 normalUiState, actions, insets,
                                 onNavigateToAbout = { if(navigationOwner.get() && !latestOperationDialogPresent && !latestNormalUiBlocked && !latestState.introductionPending) { detailsPage = DetailsPage.ABOUT; showDetails = true } },
@@ -351,6 +351,6 @@ internal fun openProjectPage(context: Context, url: String) {
     try {
         context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url)))
     } catch(_: Exception) {
-        Toast.makeText(context, "打开链接失败", Toast.LENGTH_SHORT).show()
+        Toast.makeText(context, "Gagal membuka tautan", Toast.LENGTH_SHORT).show()
     }
 }

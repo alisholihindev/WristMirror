@@ -62,9 +62,9 @@ class MainActivity : ComponentActivity() {
             ensureBluetoothEnabled(action)
         } else {
             platformMessage = if (Build.VERSION.SDK_INT >= 31) {
-                "需要附近设备权限才能搜索或连接手表。可在系统设置中授权后重试。"
+                "Izin perangkat di sekitar diperlukan untuk memindai atau menghubungkan jam tangan. Berikan izin di pengaturan sistem lalu coba lagi."
             } else {
-                "Android 11 及更早版本需要定位权限用于蓝牙搜索。"
+                "Android 11 dan versi lebih lama memerlukan izin lokasi untuk pemindaian Bluetooth."
             }
         }
     }
@@ -78,7 +78,7 @@ class MainActivity : ComponentActivity() {
         if (bluetoothEnabled()) {
             requestNotificationIfNeeded(action)
         } else {
-            platformMessage = "蓝牙尚未开启。请开启系统蓝牙后重试。"
+            platformMessage = "Bluetooth belum aktif. Aktifkan Bluetooth sistem lalu coba lagi."
         }
     }
 
@@ -89,7 +89,7 @@ class MainActivity : ComponentActivity() {
         pendingNotificationAction = null
         if (action == null || !isCurrent(action)) return@registerForActivityResult
         if (!granted) {
-            platformMessage = "通知权限未开启，连接仍可进行。后台连接状态可在系统任务管理中查看。"
+            platformMessage = "Izin notifikasi tidak aktif, koneksi tetap dapat berjalan. Status koneksi latar belakang dapat dilihat di pengelola tugas sistem."
         }
         action.run()
     }
@@ -130,7 +130,7 @@ class MainActivity : ComponentActivity() {
                 actions = watchViewModel,
                 platformMessage = platformMessage,
                 onDismissPlatformMessage = {
-                    if(platformMessage.isNotBlank()) AppRuntime.get(this).logs.record("系统提示", platformMessage)
+                    if(platformMessage.isNotBlank()) AppRuntime.get(this).logs.record("Peringatan Sistem", platformMessage)
                     platformMessage = ""
                 },
                 onScan = ::scanWithPermissions,
@@ -227,7 +227,7 @@ class MainActivity : ComponentActivity() {
         // 系统活动结果不带本地令牌，因此保持原请求的归属。
         // 后续点击可修改表单，但不能替换该回调已捕获的操作。
         if (pendingBluetoothAction != null || pendingNotificationAction != null) {
-            platformMessage = "请先完成系统权限或蓝牙提示，再重新点击。"
+            platformMessage = "Selesaikan dialog izin sistem atau Bluetooth terlebih dahulu, lalu ketuk lagi."
             return
         }
         platformMessage = ""
@@ -251,7 +251,7 @@ class MainActivity : ComponentActivity() {
         if (!isCurrent(action)) return
         val adapter = getSystemService(BluetoothManager::class.java)?.adapter
         if (adapter == null) {
-            platformMessage = "这台设备没有可用的蓝牙适配器。"
+            platformMessage = "Perangkat ini tidak memiliki adaptor Bluetooth yang tersedia."
             return
         }
         if (bluetoothEnabled()) {
@@ -262,10 +262,10 @@ class MainActivity : ComponentActivity() {
                 enableBluetooth.launch(Intent(BluetoothAdapter.ACTION_REQUEST_ENABLE))
             } catch (_: ActivityNotFoundException) {
                 pendingBluetoothAction = null
-                platformMessage = "无法打开系统蓝牙开关，请在系统设置中开启蓝牙。"
+                platformMessage = "Tidak dapat membuka sakelar Bluetooth sistem. Aktifkan Bluetooth di pengaturan sistem."
             } catch (_: SecurityException) {
                 pendingBluetoothAction = null
-                platformMessage = "蓝牙权限已被撤销，请重新授权后重试。"
+                platformMessage = "Izin Bluetooth telah dicabut. Berikan izin kembali lalu coba lagi."
             }
         }
     }
@@ -284,7 +284,7 @@ class MainActivity : ComponentActivity() {
     }
 
     private fun pickHwt() {
-        if(pendingHwtPickToken != null) { platformMessage = "请先完成此前的系统文件选择，再重新点击。"; return }
+        if(pendingHwtPickToken != null) { platformMessage = "Selesaikan pemilihan file sistem sebelumnya terlebih dahulu, lalu ketuk lagi."; return }
         if (!watchViewModel.prepareHwtPick()) return
         val token = watchViewModel.currentHwtPickToken() ?: return
         pendingHwtPickToken = token
@@ -292,7 +292,7 @@ class MainActivity : ComponentActivity() {
             if (!launchHwtPicker(token, preferSystemPicker = false)) {
                 pendingHwtPickToken = null
                 watchViewModel.cancelHwtPickFromPlatform(token)
-                platformMessage = "系统没有可用的文件选择器。请选择一个文件管理应用后再试。"
+                platformMessage = "Tidak ada pemilih file sistem yang tersedia. Pilih aplikasi pengelola file lalu coba lagi."
             }
         }
     }
@@ -300,9 +300,9 @@ class MainActivity : ComponentActivity() {
     private fun exportLogs() {
         val stamp = LocalDateTime.now().format(DateTimeFormatter.ofPattern("yyyyMMdd-HHmm"))
         try {
-            createLogDocument.launch("腕镜-脱敏日志-$stamp.txt")
+            createLogDocument.launch("WristMirror-Log-Tersamarkan-$stamp.txt")
         } catch (_: ActivityNotFoundException) {
-            platformMessage = "系统没有可用的文档保存器，暂时无法导出日志。"
+            platformMessage = "Tidak ada penyimpan dokumen sistem yang tersedia, sementara tidak dapat mengekspor log."
         }
     }
 

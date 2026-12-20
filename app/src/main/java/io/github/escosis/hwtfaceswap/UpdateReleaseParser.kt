@@ -10,45 +10,45 @@ internal object UpdateReleaseParser {
     const val MAX_RESPONSE_BYTES = MiniJson.MAX_BYTES
 
     fun parse(body: ByteArray): UpdateResult {
-        if (body.size > MAX_RESPONSE_BYTES) return failure("更新响应过大，已停止检查")
+        if (body.size > MAX_RESPONSE_BYTES) return failure("Respons pembaruan terlalu besar, pemeriksaan dihentikan")
         val release = try {
             MiniJson.parseObject(body)
         } catch (_: IOException) {
-            return failure("发布信息无效，请稍后重试")
+            return failure("Informasi rilis tidak valid, silakan coba lagi nanti")
         } catch (_: IllegalArgumentException) {
-            return failure("发布信息无效，请稍后重试")
+            return failure("Informasi rilis tidak valid, silakan coba lagi nanti")
         }
 
         val draft = release["draft"] as? Boolean
-            ?: return failure("发布信息缺少正式版本标记")
+            ?: return failure("Informasi rilis tidak memiliki penanda versi resmi")
         val prerelease = release["prerelease"] as? Boolean
-            ?: return failure("发布信息缺少正式版本标记")
-        if (draft) return failure("该发布为草稿，未提供正式更新")
-        if (prerelease) return failure("该发布为预发行版本，未提供正式更新")
+            ?: return failure("Informasi rilis tidak memiliki penanda versi resmi")
+        if (draft) return failure("Rilis ini masih draf, belum ada pembaruan resmi")
+        if (prerelease) return failure("Rilis ini adalah versi prarilis, belum ada pembaruan resmi")
 
         val tagName = release["tag_name"] as? String
-            ?: return failure("发布信息缺少版本号")
+            ?: return failure("Informasi rilis tidak memiliki nomor versi")
         val version = UpdateVersion.parse(tagName)
-            ?: return failure("发布版本号无效，已停止检查")
+            ?: return failure("Nomor versi rilis tidak valid, pemeriksaan dihentikan")
         val releaseUrl = release["html_url"] as? String
-            ?: return failure("发布信息缺少发布页链接")
+            ?: return failure("Informasi rilis tidak memiliki tautan halaman rilis")
         if (!isSafeReleaseUrl(releaseUrl, tagName)) {
-            return failure("发布页链接不安全，已停止检查")
+            return failure("Tautan halaman rilis tidak aman, pemeriksaan dihentikan")
         }
 
         val assets = release["assets"] as? List<*>
-            ?: return failure("发布信息缺少下载列表")
+            ?: return failure("Informasi rilis tidak memiliki daftar unduhan")
         var downloadUrl = ""
         for (entry in assets) {
             val asset = entry as? Map<*, *>
-                ?: return failure("发布下载信息无效，请稍后重试")
+                ?: return failure("Informasi unduhan rilis tidak valid, silakan coba lagi nanti")
             val name = asset["name"] as? String
-                ?: return failure("发布下载信息缺少文件名")
+                ?: return failure("Informasi unduhan rilis tidak memiliki nama file")
             if (!name.endsWith(".apk", ignoreCase = true)) continue
             val candidate = asset["browser_download_url"] as? String
-                ?: return failure("发布下载信息缺少下载链接")
+                ?: return failure("Informasi unduhan rilis tidak memiliki tautan unduhan")
             if (!isSafeDownloadUrl(candidate, tagName, name)) {
-                return failure("下载链接不安全，已停止检查")
+                return failure("Tautan unduhan tidak aman, pemeriksaan dihentikan")
             }
             // 所有 APK 链接都必须通过校验，避免资产排序掩盖不安全链接。
             if (downloadUrl.isEmpty()) downloadUrl = candidate

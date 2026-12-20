@@ -135,7 +135,7 @@ private fun HomeConnectionStatusCard(state: AppUiState, onOpenStatus: (Int, () -
             }
             Box(Modifier.fillMaxSize().padding(16.dp, 10.dp), contentAlignment = Alignment.BottomStart) {
                 Text(
-                    text = "应用版本 ${state.appVersion}",
+                    text = "Versi Aplikasi ${state.appVersion}",
                     fontSize = 14.sp,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
@@ -145,9 +145,9 @@ private fun HomeConnectionStatusCard(state: AppUiState, onOpenStatus: (Int, () -
                 Column {
                     Text(
                         text = when {
-                            connected -> "已连接"
-                            state.connecting -> "连接中"
-                            else -> "未连接"
+                            connected -> "Terhubung"
+                            state.connecting -> "Menghubungkan"
+                            else -> "Belum Terhubung"
                         },
                         fontSize = 22.sp,
                         fontWeight = FontWeight.SemiBold,
@@ -169,14 +169,14 @@ private fun HomeConnectionStatusCard(state: AppUiState, onOpenStatus: (Int, () -
 
 private fun homeDeviceName(state: AppUiState): String? {
     // 已连接或正在连接时，只采用连接模型中的真实名称；不从历史推测当前设备。
-    if (state.connected || state.connecting) return state.watchName.ifBlank { "未知名称设备" }
+    if (state.connected || state.connecting) return state.watchName.ifBlank { "Perangkat Tanpa Nama" }
     val address = state.selectedDeviceAddress?.takeIf { it.isNotBlank() } ?: return null
     val selectedName = state.devices.firstOrNull { it.address.equals(address, ignoreCase = true) }?.name
         ?: state.savedDevices.firstOrNull { it.address.equals(address, ignoreCase = true) }?.name
-    return selectedName?.takeIf { it.isNotBlank() } ?: "未知名称设备"
+    return selectedName?.takeIf { it.isNotBlank() } ?: "Perangkat Tanpa Nama"
 }
 
-private fun homeKnownText(value: String): String? = value.takeIf { it.isNotBlank() && it != "未知" }
+private fun homeKnownText(value: String): String? = value.takeIf { it.isNotBlank() && it != "Tidak diketahui" }
 
 /** 只校验显示地址，沿用模型的真实 MAC 格式；不从最近或无关设备推测地址。 */
 private fun homeCanonicalAddress(address: String?): String? =
@@ -237,14 +237,14 @@ private fun homeInfoRows(state: AppUiState): List<Triple<String, String, String?
     val battery = state.batteryPercent?.takeIf { it in 0..100 }?.let { "$it%" }
     val freeMemory = state.freeMemoryBytes?.takeIf { it > 0L }?.let(::homeMemoryText)
     return listOf(
-        Triple("型号代码", model ?: "未知", model),
-        Triple("蓝牙地址（MAC）", address ?: "未知", address),
-        Triple("序列号", serial ?: "未知", serial),
-        Triple("表盘分辨率", resolution ?: "未知", resolution),
-        Triple("固件版本", firmware ?: "未知", firmware),
-        Triple("电量", battery ?: "未知", battery),
-        Triple("剩余内存", freeMemory ?: "未知", freeMemory),
-    ).map { if (state.connected || it.first == "蓝牙地址（MAC）" || it.first == "型号代码" || it.first == "序列号" || it.first == "表盘分辨率" || it.first == "固件版本") it else Triple(it.first, "未知", null) }
+        Triple("Kode Model", model ?: "Tidak diketahui", model),
+        Triple("Alamat Bluetooth (MAC)", address ?: "Tidak diketahui", address),
+        Triple("Nomor Seri", serial ?: "Tidak diketahui", serial),
+        Triple("Resolusi Tampilan Jam", resolution ?: "Tidak diketahui", resolution),
+        Triple("Versi Firmware", firmware ?: "Tidak diketahui", firmware),
+        Triple("Baterai", battery ?: "Tidak diketahui", battery),
+        Triple("Memori Tersisa", freeMemory ?: "Tidak diketahui", freeMemory),
+    ).map { if (state.connected || it.first == "Alamat Bluetooth (MAC)" || it.first == "Kode Model" || it.first == "Nomor Seri" || it.first == "Resolusi Tampilan Jam" || it.first == "Versi Firmware") it else Triple(it.first, "Tidak diketahui", null) }
 }
 
 /** 复制必须对应当前显示的同一地址、选择和连接代次；MAC、已知型号与序列号不要求仍处于连接状态。 */
@@ -254,7 +254,7 @@ private fun homeCopyValue(rendered: AppUiState, current: AppUiState, label: Stri
         homeCanonicalAddress(rendered.selectedDeviceAddress) != homeCanonicalAddress(current.selectedDeviceAddress) ||
         homeMacAddress(rendered) != homeMacAddress(current)
     ) return null
-    if (label != "蓝牙地址（MAC）" && label != "型号代码" && label != "序列号" && label != "表盘分辨率" && label != "固件版本" && (!rendered.connected || !current.connected)) return null
+    if (label != "Alamat Bluetooth (MAC)" && label != "Kode Model" && label != "Nomor Seri" && label != "Resolusi Tampilan Jam" && label != "Versi Firmware" && (!rendered.connected || !current.connected)) return null
     val latestValue = homeInfoRows(current).firstOrNull { it.first == label }?.third
     return latestValue?.takeIf { it == renderedValue }
 }
@@ -351,7 +351,7 @@ private fun copyHomeInfo(context: Context, label: String, value: String) {
     try {
         val clipboard = context.getSystemService(Context.CLIPBOARD_SERVICE) as? ClipboardManager
         if (clipboard == null) {
-            Toast.makeText(context, "复制失败，请重试", Toast.LENGTH_SHORT).show()
+            Toast.makeText(context, "Gagal menyalin, silakan coba lagi", Toast.LENGTH_SHORT).show()
             return
         }
         val clip = ClipData.newPlainText(label, value).apply {
@@ -359,8 +359,8 @@ private fun copyHomeInfo(context: Context, label: String, value: String) {
             description.extras = PersistableBundle().apply { putBoolean("android.content.extra.IS_SENSITIVE", true) }
         }
         clipboard.setPrimaryClip(clip)
-        Toast.makeText(context, "已复制", Toast.LENGTH_SHORT).show()
+        Toast.makeText(context, "Disalin", Toast.LENGTH_SHORT).show()
     } catch (_: Exception) {
-        Toast.makeText(context, "复制失败，请重试", Toast.LENGTH_SHORT).show()
+        Toast.makeText(context, "Gagal menyalin, silakan coba lagi", Toast.LENGTH_SHORT).show()
     }
 }

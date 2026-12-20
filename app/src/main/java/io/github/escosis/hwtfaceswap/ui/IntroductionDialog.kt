@@ -131,7 +131,7 @@ private fun IntroductionWindowOwner(
             verticalArrangement = Arrangement.spacedBy(16.dp),
         ) {
             Text(
-                "重要提示",
+                "Penting",
                 modifier = Modifier.semantics { heading() },
                 style = MiuixTheme.textStyles.title3,
                 fontWeight = FontWeight.Medium,
@@ -150,7 +150,7 @@ private fun IntroductionWindowOwner(
                 }
             }
             // 退出时保留按钮视觉状态；实际重复/旧点击由同步 owner/latest/Runtime 守卫拒绝。
-            ActionButton("我已了解", ::acknowledge, Modifier.fillMaxWidth(), primary = true)
+            ActionButton("Saya Mengerti", ::acknowledge, Modifier.fillMaxWidth(), primary = true)
         }
     }
     return true
@@ -181,7 +181,7 @@ private fun IntroductionBullet(item: IntroductionListItem, onCopyMall: () -> Uni
 
 /** 公开网址无需敏感标记；只有实际写入未抛异常才返回复制成功。 */
 internal fun tryCopyIntroductionMallLink(writePlainText: (String, String) -> Unit): Boolean = try {
-    writePlainText("华为商城链接", IntroductionContent.VMALL_URL)
+    writePlainText("Tautan Huawei Mall", IntroductionContent.VMALL_URL)
     true
 } catch (_: Exception) {
     false
@@ -195,10 +195,10 @@ private fun copyIntroductionMall(context: Context) {
             clipboard.setPrimaryClip(ClipData.newPlainText(label, url))
         }
         Toast.makeText(context,
-            if (copied) "链接已复制，请在电脑浏览器中打开" else "复制链接失败，请重试",
+            if (copied) "Tautan disalin, silakan buka di browser komputer" else "Gagal menyalin tautan, silakan coba lagi",
             Toast.LENGTH_SHORT,
         ).show()
     } catch (_: Exception) {
-        Toast.makeText(context, "复制链接失败，请重试", Toast.LENGTH_SHORT).show()
+        Toast.makeText(context, "Gagal menyalin tautan, silakan coba lagi", Toast.LENGTH_SHORT).show()
     }
 }

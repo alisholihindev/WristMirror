@@ -144,24 +144,24 @@ internal fun FacePageActions(
     Column(Modifier.fillMaxWidth().padding(horizontal = 16.dp)) {
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
             FacePageActionButton(
-                "选择 HWT", FacePageAction.CHOOSE_HWT,
+                "Pilih HWT", FacePageAction.CHOOSE_HWT,
                 state, actions, host, onPickHwt, Modifier.weight(1f),
             )
             // 刷新与清除缓存互换位置；两者仍各占一半，点击条件不变。
             FacePageActionButton(
-                if (state.listRefreshing) "正在刷新" else "刷新列表", FacePageAction.REFRESH,
+                if (state.listRefreshing) "Menyegarkan" else "Segarkan Daftar", FacePageAction.REFRESH,
                 state, actions, host, onPickHwt, Modifier.weight(1f),
             )
         }
         Spacer(Modifier.height(12.dp))
         FacePageActionButton(
-            "清除导入缓存", FacePageAction.CLEAR_IMPORT_CACHE,
+            "Bersihkan Cache Impor", FacePageAction.CLEAR_IMPORT_CACHE,
             state, actions, host, onPickHwt, Modifier.fillMaxWidth(),
         )
         Spacer(Modifier.height(16.dp))
         // 与「HWT 文件」标题同一字号和字重。
         Text(
-            "安装方式",
+            "Metode Pemasangan",
             fontSize = 16.sp,
             fontWeight = FontWeight.Medium,
             color = MiuixTheme.colorScheme.onBackground,
@@ -170,11 +170,11 @@ internal fun FacePageActions(
         Spacer(Modifier.height(8.dp))
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
             FacePageActionButton(
-                "直接安装", FacePageAction.DIRECT_INSTALL,
+                "Pasang Langsung", FacePageAction.DIRECT_INSTALL,
                 state, actions, host, onPickHwt, Modifier.weight(1f),
             )
             FacePageGuideButton(
-                "替换安装", state, actions, host, onGuide, Modifier.weight(1f),
+                "Pasang Ganti", state, actions, host, onGuide, Modifier.weight(1f),
             )
         }
     }
@@ -192,12 +192,12 @@ private fun FacePageGuideButton(
 ) {
     val hasTargets = state.connected && state.faces.any { it.selectable }
     val reason = when {
-        state.introductionPending -> "请先阅读并确认使用说明"
-        state.connecting || !state.connected -> "请先前往设备页连接手表"
-        state.quarantine -> "请重新连接后刷新表盘列表"
-        state.listRefreshing -> "正在刷新表盘列表，请稍候"
-        state.source == null -> "请先选择 HWT 文件"
-        !state.listReady -> "请刷新表盘列表后再替换"
+        state.introductionPending -> "Baca dan konfirmasi panduan penggunaan terlebih dahulu"
+        state.connecting || !state.connected -> "Buka halaman Perangkat untuk menghubungkan jam tangan terlebih dahulu"
+        state.quarantine -> "Hubungkan ulang lalu segarkan daftar tampilan jam"
+        state.listRefreshing -> "Sedang menyegarkan daftar tampilan jam, harap tunggu"
+        state.source == null -> "Pilih file HWT terlebih dahulu"
+        !state.listReady -> "Segarkan daftar tampilan jam sebelum mengganti"
         else -> null
     }
     val enabled = reason == null && hasTargets
@@ -214,7 +214,7 @@ private fun FacePageGuideButton(
     ActionButton(
         text = text,
         modifier = modifier.then(interaction.modifier).semantics {
-            (reason ?: "当前没有可替换的表盘".takeIf { !hasTargets })?.let { stateDescription = it }
+            (reason ?: "Saat ini tidak ada tampilan jam yang dapat diganti".takeIf { !hasTargets })?.let { stateDescription = it }
         },
         enabled = enabled,
         onClick = {
@@ -226,13 +226,13 @@ private fun FacePageGuideButton(
             // 提示文案按点击时状态重算，避免用渲染快照里的旧原因误导用户。
             val latest = host.state()
             val latestReason = when {
-                latest.introductionPending -> "请先阅读并确认使用说明"
-                latest.connecting || !latest.connected -> "请先前往设备页连接手表"
-                latest.quarantine -> "请重新连接后刷新表盘列表"
-                latest.listRefreshing -> "正在刷新表盘列表，请稍候"
-                latest.source == null -> "请先选择 HWT 文件"
-                !latest.listReady -> "请刷新表盘列表后再替换"
-                latest.faces.none { it.selectable } -> "当前没有可替换的表盘"
+                latest.introductionPending -> "Baca dan konfirmasi panduan penggunaan terlebih dahulu"
+                latest.connecting || !latest.connected -> "Buka halaman Perangkat untuk menghubungkan jam tangan terlebih dahulu"
+                latest.quarantine -> "Hubungkan ulang lalu segarkan daftar tampilan jam"
+                latest.listRefreshing -> "Sedang menyegarkan daftar tampilan jam, harap tunggu"
+                latest.source == null -> "Pilih file HWT terlebih dahulu"
+                !latest.listReady -> "Segarkan daftar tampilan jam sebelum mengganti"
+                latest.faces.none { it.selectable } -> "Saat ini tidak ada tampilan jam yang dapat diganti"
                 else -> reason
             }
             if (latestReason != null && interaction.guard().allowsInteraction)

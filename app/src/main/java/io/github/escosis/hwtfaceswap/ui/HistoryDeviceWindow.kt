@@ -197,7 +197,7 @@ internal fun HistoryDeviceWindow(
         Box(Modifier.fillMaxSize()
             .drawBehind { drawRect(dimColor.copy(alpha = dimColor.alpha * dimProgress.value)) }
             .pointerInput(Unit) { detectTapGestures { requestDismiss() } }
-            .semantics { onClick(label = "关闭") { requestDismiss(); true } },
+            .semantics { onClick(label = "Tutup") { requestDismiss(); true } },
         ) {
             Box(
                 Modifier.imePadding().navigationBarsPadding().captionBarPadding().fillMaxSize()
@@ -237,7 +237,7 @@ internal fun HistoryDeviceWindow(
                             onDispose { disposedPanelEpoch.value = presentedPanel.epoch }
                         }
                         Text(
-                            text = if (presentedPanel.window == DeviceWindow.HISTORY) "设备操作" else "配置华为 ID",
+                            text = if (presentedPanel.window == DeviceWindow.HISTORY) "Opsi Perangkat" else "Atur Huawei ID",
                             modifier = Modifier.fillMaxWidth().padding(bottom = 12.dp),
                             fontSize = MiuixTheme.textStyles.title4.fontSize,
                             fontWeight = FontWeight.Medium,

@@ -52,32 +52,32 @@ object UpdateChecker {
         timeoutMillis: Int = TIMEOUT_MS,
     ): UpdateResult {
         require(timeoutMillis in 1..TIMEOUT_MS)
-        if (Thread.currentThread().isInterrupted) return UpdateResult.Failure("检查更新已取消")
+        if (Thread.currentThread().isInterrupted) return UpdateResult.Failure("Pemeriksaan pembaruan dibatalkan")
         val request = ReleaseRequest(connectionFactory, timeoutMillis)
         val task = FutureTask<UpdateResult> { request.fetch() }
-        val worker = Thread(task, "腕镜更新检查").apply { isDaemon = true }
+        val worker = Thread(task, "WristMirror-UpdateCheck").apply { isDaemon = true }
         return try {
             worker.start()
             task.get(request.remainingMillis().toLong(), TimeUnit.MILLISECONDS)
         } catch (_: TimeoutException) {
             task.cancel(true)
             request.cancel()
-            UpdateResult.Failure("检查更新超时，请稍后重试")
+            UpdateResult.Failure("Pemeriksaan pembaruan habis waktu, silakan coba lagi nanti")
         } catch (_: SocketTimeoutException) {
             task.cancel(true)
             request.cancel()
-            UpdateResult.Failure("检查更新超时，请稍后重试")
+            UpdateResult.Failure("Pemeriksaan pembaruan habis waktu, silakan coba lagi nanti")
         } catch (_: InterruptedException) {
             task.cancel(true)
             request.cancel()
             Thread.currentThread().interrupt()
-            UpdateResult.Failure("检查更新已取消")
+            UpdateResult.Failure("Pemeriksaan pembaruan dibatalkan")
         } catch (_: ExecutionException) {
-            UpdateResult.Failure("检查更新失败，请稍后重试")
+            UpdateResult.Failure("Gagal memeriksa pembaruan, silakan coba lagi nanti")
         } catch (_: SecurityException) {
             task.cancel(true)
             request.cancel()
-            UpdateResult.Failure("无法联网检查更新，请稍后重试")
+            UpdateResult.Failure("Tidak dapat terhubung ke internet untuk memeriksa pembaruan, silakan coba lagi nanti")
         }
     }
 
@@ -106,7 +106,7 @@ object UpdateChecker {
                 activeConnection.set(opened)
                 remainingMillis()
                 if (opened.url.toExternalForm() != RELEASES_URL) {
-                    return UpdateResult.Failure("更新服务地址不安全，已停止检查")
+                    return UpdateResult.Failure("Alamat layanan pembaruan tidak aman, pemeriksaan dihentikan")
                 }
                 opened.apply {
                     requestMethod = "GET"
@@ -125,18 +125,18 @@ object UpdateChecker {
                 remainingMillis()
                 when (status) {
                     404 -> return UpdateResult.NoRelease
-                    403, 429 -> return UpdateResult.Failure("更新服务访问受限，请稍后重试")
-                    in 300..399 -> return UpdateResult.Failure("更新服务发生跳转，已停止检查")
-                    in 500..599 -> return UpdateResult.Failure("更新服务暂时不可用，请稍后重试")
+                    403, 429 -> return UpdateResult.Failure("Akses layanan pembaruan dibatasi, silakan coba lagi nanti")
+                    in 300..399 -> return UpdateResult.Failure("Layanan pembaruan mengalihkan halaman, pemeriksaan dihentikan")
+                    in 500..599 -> return UpdateResult.Failure("Layanan pembaruan sementara tidak tersedia, silakan coba lagi nanti")
                     200 -> Unit
-                    else -> return UpdateResult.Failure("检查更新失败（HTTP $status），请稍后重试")
+                    else -> return UpdateResult.Failure("Gagal memeriksa pembaruan (HTTP $status), silakan coba lagi nanti")
                 }
                 val encoding = opened.contentEncoding
                 if (!encoding.isNullOrBlank() && !encoding.equals("identity", ignoreCase = true)) {
-                    return UpdateResult.Failure("更新服务返回了不支持的响应格式")
+                    return UpdateResult.Failure("Layanan pembaruan mengembalikan format respons yang tidak didukung")
                 }
                 if (opened.contentLengthLong > UpdateReleaseParser.MAX_RESPONSE_BYTES) {
-                    return UpdateResult.Failure("更新响应过大，已停止检查")
+                    return UpdateResult.Failure("Respons pembaruan terlalu besar, pemeriksaan dihentikan")
                 }
                 opened.readTimeout = remainingMillis()
                 val body = opened.inputStream.use { input ->
@@ -150,17 +150,17 @@ object UpdateChecker {
                 remainingMillis()
                 UpdateReleaseParser.parse(body)
             } catch (_: SocketTimeoutException) {
-                UpdateResult.Failure("检查更新超时，请稍后重试")
+                UpdateResult.Failure("Pemeriksaan pembaruan habis waktu, silakan coba lagi nanti")
             } catch (_: ResponseTooLargeException) {
-                UpdateResult.Failure("更新响应过大，已停止检查")
+                UpdateResult.Failure("Respons pembaruan terlalu besar, pemeriksaan dihentikan")
             } catch (_: SSLException) {
-                UpdateResult.Failure("更新服务的安全连接失败，请稍后重试")
+                UpdateResult.Failure("Koneksi aman ke layanan pembaruan gagal, silakan coba lagi nanti")
             } catch (_: IOException) {
-                UpdateResult.Failure("检查更新失败，请检查网络后重试")
+                UpdateResult.Failure("Gagal memeriksa pembaruan, periksa jaringan lalu coba lagi")
             } catch (_: SecurityException) {
-                UpdateResult.Failure("无法联网检查更新，请稍后重试")
+                UpdateResult.Failure("Tidak dapat terhubung ke internet untuk memeriksa pembaruan, silakan coba lagi nanti")
             } catch (_: Exception) {
-                UpdateResult.Failure("检查更新失败，请稍后重试")
+                UpdateResult.Failure("Gagal memeriksa pembaruan, silakan coba lagi nanti")
             } finally {
                 try {
                     closeQuietly(connection?.errorStream)
@@ -200,7 +200,7 @@ object UpdateChecker {
             Thread({
                 disconnectQuietly(connection)
                 closeQuietly(input)
-            }, "腕镜更新连接回收").apply { isDaemon = true }.start()
+            }, "WristMirror-UpdateCleanup").apply { isDaemon = true }.start()
         }
     }
 

@@ -105,7 +105,7 @@ internal fun rememberHuaweiIdAcquisition(
             val request = launchedRequest
             if (request != null && owns(request) && request.launched && !request.handlingResult) {
                 request.handlingResult = true
-                acquisition.notify("正在清理登录数据…")
+                acquisition.notify("Membersihkan data login…")
                 request.job = scope.launch {
                     var cleaned = false
                     try {
@@ -113,7 +113,7 @@ internal fun rememberHuaweiIdAcquisition(
                         cleaned = HuaweiIdWebSession.clearAfterExit(cleanupContext)
                         if (!owns(request)) return@launch
                         if (!cleaned) {
-                            acquisition.notify("登录数据未确认清理完成，本次不会填入 ID，请稍后重试。")
+                            acquisition.notify("Pembersihan data login belum terkonfirmasi, ID tidak akan diisi. Silakan coba lagi nanti.")
                             return@launch
                         }
                         if (!editable()) return@launch
@@ -127,23 +127,23 @@ internal fun rememberHuaweiIdAcquisition(
                                 // 回调仍只修改草稿；保存和连接由原有按钮单独执行。
                                 if (owns(request) && editable()) {
                                     latestOnAcquired(id)
-                                    acquisition.notify("已获取到华为 ID 并填入，请核对后保存。")
+                                    acquisition.notify("Huawei ID berhasil diambil dan diisi, periksa lalu simpan.")
                                 }
                             }
                             result.resultCode == Activity.RESULT_CANCELED && sameRequest &&
                                 data?.getStringExtra(HuaweiIdWebActivity.EXTRA_ERROR) == "CANCELLED" -> {
-                                acquisition.notify("已取消获取，登录数据已清理。")
+                                acquisition.notify("Pengambilan dibatalkan, data login telah dibersihkan.")
                             }
-                            else -> acquisition.notify("未获取到有效的华为 ID，登录数据已清理，请重试或手动填写。")
+                            else -> acquisition.notify("Tidak memperoleh Huawei ID yang valid, data login telah dibersihkan. Coba lagi atau isi manual.")
                         }
                     } catch (cancelled: CancellationException) {
                         throw cancelled
                     } catch (_: Exception) {
                         if (owns(request) && editable()) {
                             acquisition.notify(if (cleaned) {
-                                "未获取到有效的华为 ID，请重试或手动填写。"
+                                "Tidak memperoleh Huawei ID yang valid, coba lagi atau isi manual."
                             } else {
-                                "登录数据未确认清理完成，本次不会填入 ID，请稍后重试。"
+                                "Pembersihan data login belum terkonfirmasi, ID tidak akan diisi. Silakan coba lagi nanti."
                             })
                         }
                     } finally {
@@ -172,7 +172,7 @@ internal fun rememberHuaweiIdAcquisition(
                 return@LaunchedEffect
             }
             if (!prepared) {
-                acquisition.notify("无法准备隔离登录，请稍后重试或手动填写。")
+                acquisition.notify("Tidak dapat menyiapkan login terisolasi, coba lagi nanti atau isi manual.")
                 owner.request = null
                 acquisition.busy = false
                 HuaweiIdWebSession.release(request.token)
@@ -181,14 +181,14 @@ internal fun rememberHuaweiIdAcquisition(
             val intent = HuaweiIdWebActivity.launchIntent(context, request.token)
             // launch 抛异常也交给幂等 abandon 处理可能已启动的子页。
             request.launched = true
-            acquisition.notify("请自行登录，将自动获取华为 ID，关闭并清理网站数据。")
+            acquisition.notify("Silakan masuk sendiri. Huawei ID akan diambil otomatis, lalu halaman ditutup dan data situs dibersihkan.")
             launcher.launch(intent)
         } catch (cancelled: CancellationException) {
             if (owns(request)) abandonRequest()
             throw cancelled
         } catch (_: Exception) {
             if (owns(request)) {
-                acquisition.notify("无法打开隔离登录，请稍后重试或手动填写。")
+                acquisition.notify("Tidak dapat membuka login terisolasi, coba lagi nanti atau isi manual.")
                 abandonRequest()
             }
         }
@@ -197,17 +197,17 @@ internal fun rememberHuaweiIdAcquisition(
     acquisition.start = start@{
         if (!owner.alive || !editable() || owner.request != null) return@start
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.P) {
-            acquisition.notify("当前系统不支持隔离网页登录，请手动填写华为 ID")
+            acquisition.notify("Sistem saat ini tidak mendukung login web terisolasi, silakan isi Huawei ID secara manual")
             return@start
         }
         val request = HuaweiIdRequest(UUID.randomUUID().toString())
         if (!HuaweiIdWebSession.reserve(request.token)) {
-            acquisition.notify("已有登录获取正在进行，请稍后重试。")
+            acquisition.notify("Pengambilan login lain sedang berlangsung, silakan coba lagi nanti.")
             return@start
         }
         owner.request = request
         acquisition.busy = true
-        acquisition.notify("正在准备隔离登录…")
+        acquisition.notify("Menyiapkan login terisolasi…")
     }
     acquisition
 }

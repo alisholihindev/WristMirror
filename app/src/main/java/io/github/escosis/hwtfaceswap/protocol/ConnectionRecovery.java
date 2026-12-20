@@ -79,57 +79,57 @@ public final class ConnectionRecovery {
     public static String describe(String code) {
         String c = code == null ? "" : code.trim();
         String cause = cause(c);
-        if (c.equals("GATT_TIMEOUT_CONNECT")) return "BLE 连接未在 20 秒内建立。请确认手表可连接，并退出其他占用连接的应用。";
-        if (c.equals("GATT_TIMEOUT_SERVICES")) return "BLE 已连接，但未收到服务发现结果。请保存日志后重试。";
-        if (c.equals("GATT_TIMEOUT_CCCD")) return "BLE 服务已找到，但未收到通知订阅确认。尚未开始手表认证，请保存日志。";
-        if (c.equals("GATT_CONNECTION_CLOSED")) return "BLE 连接被关闭或系统返回连接错误。具体状态码见诊断日志。";
+        if (c.equals("GATT_TIMEOUT_CONNECT")) return "Koneksi BLE tidak terbentuk dalam 20 detik. Pastikan jam tangan dapat dihubungkan dan tutup aplikasi lain yang menggunakan koneksi.";
+        if (c.equals("GATT_TIMEOUT_SERVICES")) return "BLE terhubung, tetapi tidak menerima hasil penemuan layanan. Simpan log lalu coba lagi.";
+        if (c.equals("GATT_TIMEOUT_CCCD")) return "Layanan BLE ditemukan, tetapi tidak menerima konfirmasi langganan notifikasi. Autentikasi jam tangan belum dimulai, silakan simpan log.";
+        if (c.equals("GATT_CONNECTION_CLOSED")) return "Koneksi BLE ditutup atau sistem mengembalikan kesalahan koneksi. Lihat kode status pada log diagnostik.";
         if ("LINK_READ_FAILED".equals(cause) || "LINK_STREAM_ENDED".equals(cause))
-            return "通讯通道读取中断或数据流结束，具体原因尚未确认。符合条件时最多自动恢复两次；若仍失败，请保存日志后再连接。";
+            return "Pembacaan saluran komunikasi terputus atau aliran data berakhir, penyebab pastinya belum diketahui. Pemulihan otomatis maksimal dua kali jika memenuhi syarat; jika masih gagal, simpan log lalu hubungkan lagi.";
         if ("LINK_OPEN_FAILED".equals(cause))
-            return "通讯通道未能建立，不能据此判断手表主动拒绝。符合条件时按800/1200毫秒最多恢复两次；仍失败请保留日志。";
+            return "Saluran komunikasi gagal dibuka, belum dapat disimpulkan jam tangan menolak. Pemulihan otomatis maksimal dua kali pada 800/1200 md jika memenuhi syarat; jika masih gagal, simpan log.";
         if ("LINK_WRITE_FAILED".equals(cause))
-            return "写入通讯通道失败，具体原因尚未确认。符合条件时可有界恢复；请核对日志与当前连接状态。";
+            return "Gagal menulis ke saluran komunikasi, penyebab pastinya belum diketahui. Dapat dipulihkan secara terbatas jika memenuhi syarat; periksa log dan status koneksi saat ini.";
         if (c.startsWith("CONNECTION_STAGE_TIMEOUT_LEGACY_GATT_"))
-            return "旧式 BLE 认证或绑定查询未在期限内收到回复。未更改配对或绑定，请保存连接日志。";
+            return "Autentikasi atau pemeriksaan ikatan BLE lama tidak menerima balasan dalam batas waktu. Pemasangan atau ikatan tidak diubah, silakan simpan log koneksi.";
         if ("STAGE_TIMEOUT".equals(cause))
-            return "当前阶段未在期限内完成，腕镜已中止本次会话。请保存日志，核对停在哪个阶段。";
-        if ("BLUETOOTH_DISABLED".equals(cause)) return "手机蓝牙已关闭，请打开蓝牙后重连。";
-        if ("PERMISSION_REQUIRED".equals(cause)) return "缺少附近设备权限，无法建立通讯通道。";
-        if ("PAIRING_REJECTED".equals(cause)) return "系统配对被拒绝或取消，请在手机和手表上重新配对。";
+            return "Tahap saat ini tidak selesai dalam batas waktu, WristMirror menghentikan sesi ini. Simpan log untuk memeriksa di tahap mana terhenti.";
+        if ("BLUETOOTH_DISABLED".equals(cause)) return "Bluetooth ponsel mati, aktifkan Bluetooth lalu hubungkan ulang.";
+        if ("PERMISSION_REQUIRED".equals(cause)) return "Izin perangkat di sekitar tidak tersedia, tidak dapat membuka saluran komunikasi.";
+        if ("PAIRING_REJECTED".equals(cause)) return "Pemasangan sistem ditolak atau dibatalkan, pasangkan ulang di ponsel dan jam tangan.";
         if (c.startsWith("WATCHFACE_OPERATION_UNCERTAIN_RECONNECT"))
-            return "上一次表盘操作的结果无法确认，请重新连接后先刷新列表再操作。";
+            return "Hasil operasi tampilan jam sebelumnya tidak dapat dipastikan, hubungkan ulang lalu segarkan daftar sebelum melanjutkan.";
         if (c.equals("LIST_QUERY_TIMEOUT"))
-            return "未收到本次表盘列表回复。请重新连接后刷新；这不表示手表没有表盘。";
+            return "Tidak menerima balasan daftar tampilan jam. Hubungkan ulang lalu segarkan; ini bukan berarti jam tangan tidak memiliki tampilan jam.";
         if (c.equals("LEGACY_GATT_LINK_UNSUPPORTED"))
-            return "已通过 BLE 收到链路参数，但该旧式认证参数组合尚未支持。请保存连接日志，不需要重新配对经典蓝牙。";
+            return "Parameter tautan diterima melalui BLE, tetapi kombinasi parameter autentikasi lama ini belum didukung. Simpan log koneksi, tidak perlu memasangkan ulang Bluetooth Klasik.";
         if (c.startsWith("LEGACY_GATT_VERSION_UNSUPPORTED_"))
-            return "手表报告的旧式 BLE 认证版本尚未支持（" + c.substring("LEGACY_GATT_VERSION_UNSUPPORTED_".length()) + "）。";
+            return "Versi autentikasi BLE lama yang dilaporkan jam tangan belum didukung (" + c.substring("LEGACY_GATT_VERSION_UNSUPPORTED_".length()) + ").";
         if (c.equals("LEGACY_GATT_AUTH_REJECTED") || c.startsWith("LEGACY_GATT_PROOF_"))
-            return "未能验证旧式 BLE 的手表应答。腕镜已停止连接，没有更改配对或绑定。";
+            return "Gagal memverifikasi respons BLE lama jam tangan. WristMirror menghentikan koneksi tanpa mengubah pemasangan atau ikatan.";
         if (c.equals("LEGACY_GATT_BIND_REQUIRED"))
-            return "已验证手表应答；手表报告需要建立协议绑定。本次只查询状态，没有执行绑定或开放表盘操作。";
+            return "Respons jam tangan terverifikasi; jam tangan melaporkan perlu ikatan protokol. Kali ini hanya memeriksa status, tanpa mengikat atau membuka operasi tampilan jam.";
         if (c.equals("LEGACY_GATT_BIND_RESUME_UNVERIFIED"))
-            return "已验证手表应答并读到已有协议绑定，但尚未验证本应用能接续该绑定。未改绑定、未开放表盘操作。";
+            return "Respons jam tangan terverifikasi dan ikatan protokol ditemukan, tetapi belum dipastikan aplikasi ini dapat melanjutkannya. Ikatan tidak diubah dan operasi tampilan jam tidak dibuka.";
         if (c.equals("LEGACY_GATT_BIND_OWNER_UNCONFIRMED"))
-            return "已验证手表应答，但手表未确认已有绑定的归属。腕镜没有替换或清除原绑定。";
+            return "Respons jam tangan terverifikasi, tetapi jam tangan tidak mengonfirmasi kepemilikan ikatan yang ada. WristMirror tidak mengganti atau menghapus ikatan asli.";
         if (c.equals("LEGACY_GATT_BIND_REJECTED") || c.equals("LEGACY_GATT_BIND_REPLY_INVALID"))
-            return "已验证手表应答，但未能读取有效的旧式 BLE 绑定状态。未更改绑定，请保存连接日志。";
+            return "Respons jam tangan terverifikasi, tetapi gagal membaca status ikatan BLE lama yang valid. Ikatan tidak diubah, silakan simpan log koneksi.";
         if (c.equals("LEGACY_GATT_APP_ENVELOPE_UNSUPPORTED"))
-            return "手表使用了尚未确认的旧式 BLE 应用封装。腕镜未切换认证或降低校验。";
+            return "Jam tangan menggunakan pembungkus aplikasi BLE lama yang belum terkonfirmasi. WristMirror tidak mengganti autentikasi atau menurunkan verifikasi.";
         if (c.startsWith("LEGACY_BR_SECURE_BOND_REQUIRED"))
-            return "此旧式连接需要已完成系统配对的安全经典蓝牙通道。请先确认蓝牙配对。";
+            return "Koneksi lama ini memerlukan saluran Bluetooth Klasik aman yang sudah dipasangkan di sistem. Pastikan pemasangan Bluetooth terlebih dahulu.";
         if (c.startsWith("LEGACY_NORMAL_AUTH_UNSUPPORTED") || c.startsWith("LEGACY_BR_LINK_UNSUPPORTED"))
-            return "手表报告的旧式链路参数不在当前支持范围内。腕镜未尝试其他认证方式。";
+            return "Parameter tautan lama yang dilaporkan jam tangan berada di luar jangkauan dukungan saat ini. WristMirror tidak mencoba metode autentikasi lain.";
         if (c.startsWith("LEGACY_BR_VERSION_UNSUPPORTED_"))
-            return "手表报告的旧式认证版本尚不支持（" + c.substring("LEGACY_BR_VERSION_UNSUPPORTED_".length()) + "）。";
+            return "Versi autentikasi lama yang dilaporkan jam tangan belum didukung (" + c.substring("LEGACY_BR_VERSION_UNSUPPORTED_".length()) + ").";
         if (c.startsWith("LEGACY_BR_STATUS_"))
-            return "手表未返回受支持的旧式连接状态，认证没有开始。请保存连接日志。";
+            return "Jam tangan tidak mengembalikan status koneksi lama yang didukung, autentikasi tidak dimulai. Silakan simpan log koneksi.";
         if (c.startsWith("LEGACY_BR_AUTH_REJECTED") || c.startsWith("LEGACY_BR_PROOF_"))
-            return "手表拒绝了旧式认证，或认证证明无法验证。腕镜已停止连接，没有更改配对。";
+            return "Jam tangan menolak autentikasi lama, atau bukti autentikasi tidak dapat diverifikasi. WristMirror menghentikan koneksi tanpa mengubah pemasangan.";
         if (c.startsWith("LEGACY_BR_APP_ENVELOPE_UNSUPPORTED"))
-            return "手表使用了当前不支持的旧式应用加密封装。腕镜没有切换封装或重试操作。";
+            return "Jam tangan menggunakan pembungkus enkripsi aplikasi lama yang saat ini tidak didukung. WristMirror tidak mengganti pembungkus atau mengulang operasi.";
         if (c.startsWith("AUTH_TYPE_UNSUPPORTED"))
-            return "该手表选择的认证类型不受支持，连接已在认证阶段停止。";
-        return c.isEmpty() ? "连接未完成" : "连接未完成：" + c;
+            return "Tipe autentikasi yang dipilih jam tangan tidak didukung, koneksi dihentikan pada tahap autentikasi.";
+        return c.isEmpty() ? "Koneksi belum selesai" : "Koneksi belum selesai: " + c;
     }
 }

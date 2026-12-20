@@ -44,7 +44,7 @@ public final class AppRuntime implements WatchConnection.Listener,WatchfaceManag
     public final WatchConnection connection;public final WatchfaceManager watchfaces;
     public final DeviceRemovalController unpair;
     private final CopyOnWriteArrayList<Observer> observers=new CopyOnWriteArrayList<>();
-    private String code="IDLE",detail="尚未连接",deviceAddress="",serialNumber="未知",firmware="未知",kind="",stage="",operationDetail="",message="",pinMessage="";
+    private String code="IDLE",detail="Belum terhubung",deviceAddress="",serialNumber="Tidak diketahui",firmware="Tidak diketahui",kind="",stage="",operationDetail="",message="",pinMessage="";
     private String deviceModel;
     private boolean ready,connecting,needsPin,listReady,listRefreshing,active,failed;
     private int rebind;private long epoch,generation,operationRevision,replacementDialogRevision,deletionDialogRevision,activationDialogRevision;private Integer width,height,progress,batteryPercent;private Long capability,freeMemoryBytes;
@@ -102,17 +102,17 @@ public final class AppRuntime implements WatchConnection.Listener,WatchfaceManag
     }
     private void installReplacementDialog(WatchfaceManager.ReplacementRequest request,String title,String fileName){
         retireDialogSessions();replacementRequest=request;WatchfaceManager.ReplacementIdentity identity=request.identity;
-        replacementDialog=new ReplacementDialogInfo(identity.token,identity.epoch,identity.id,identity.version,title,fileName,new OperationInfo(request.directInstall?"direct_install":"replacement","WAIT_OPERATION",request.directInstall?"正在开始安装":"正在开始替换",null,true,false),false);
+        replacementDialog=new ReplacementDialogInfo(identity.token,identity.epoch,identity.id,identity.version,title,fileName,new OperationInfo(request.directInstall?"direct_install":"replacement","WAIT_OPERATION",request.directInstall?"Memulai pemasangan":"Memulai penggantian",null,true,false),false);
         replacementDialogRevision++;
     }
     private void installDeletionDialog(WatchfaceManager.DeletionRequest request,String title){
         retireDialogSessions();deletionRequest=request;WatchfaceManager.DeletionIdentity identity=request.identity;
-        deletionDialog=new ReplacementDialogInfo(identity.token,identity.epoch,identity.id,identity.version,title,"",new OperationInfo("deletion","WAIT_OPERATION","正在开始删除",null,true,false),false);
+        deletionDialog=new ReplacementDialogInfo(identity.token,identity.epoch,identity.id,identity.version,title,"",new OperationInfo("deletion","WAIT_OPERATION","Memulai penghapusan",null,true,false),false);
         deletionDialogRevision++;
     }
     private void installActivationDialog(WatchfaceManager.ActivationRequest request,String title){
         retireDialogSessions();activationRequest=request;WatchfaceManager.ActivationIdentity identity=request.identity;
-        activationDialog=new ReplacementDialogInfo(identity.token,identity.epoch,identity.id,identity.version,title,"",new OperationInfo("activation","WAIT_OPERATION","正在启用表盘",null,true,false),false);
+        activationDialog=new ReplacementDialogInfo(identity.token,identity.epoch,identity.id,identity.version,title,"",new OperationInfo("activation","WAIT_OPERATION","Mengaktifkan tampilan jam",null,true,false),false);
         activationDialogRevision++;
     }
     public synchronized boolean openActivationDialog(WatchfaceManager.ActivationRequest request,String title){
@@ -196,7 +196,7 @@ public final class AppRuntime implements WatchConnection.Listener,WatchfaceManag
         if(epoch!=connection.epoch()||((ready||connecting)&&removalBlocksCurrent()))return;
         if(this.epoch!=epoch){
             // 设备连接已变化，上一会话的参数与表盘不能用于新设备。
-            deviceAddress="";serialNumber="未知";firmware="未知";deviceModel=null;batteryPercent=null;freeMemoryBytes=null;
+            deviceAddress="";serialNumber="Tidak diketahui";firmware="Tidak diketahui";deviceModel=null;batteryPercent=null;freeMemoryBytes=null;
             width=height=null;capability=null;visible=Collections.emptyList();
             names=Collections.emptyMap();listReady=listRefreshing=false;message="";
         }
@@ -258,7 +258,7 @@ public final class AppRuntime implements WatchConnection.Listener,WatchfaceManag
         WatchfaceManager.ReplacementRequest current=watchfaces.currentReplacementRequest();
         if(identity==null||current==null||current.identity!=identity||watchfaces.replacementIdentity()!=identity||(active&&identity.epoch!=connection.epoch()))return;
         // 旧回调只能更新仍由 manager 发布的同一摘要；新会话的标题、文件名不从当前选择重建。
-        if(!ownsReplacementDialog(identity)&&active&&!activeOperationDialog()&&!retiredDialogTokens.contains(identity.token))installReplacementDialog(current,identity.id,"本地 HWT");
+        if(!ownsReplacementDialog(identity)&&active&&!activeOperationDialog()&&!retiredDialogTokens.contains(identity.token))installReplacementDialog(current,identity.id,"HWT Lokal");
         if(replacementIdentity!=identity)message="";
         operationRevision++;replacementIdentity=identity;deletionIdentity=null;activationIdentity=null;kind=identity.directInstall?"direct_install":"replacement";this.stage=stage;operationDetail=detail;this.progress=progress;this.active=active;this.failed=failed;
         updateReplacementDialog(identity,stage,detail,progress,active,failed);publish();
@@ -310,7 +310,7 @@ public final class AppRuntime implements WatchConnection.Listener,WatchfaceManag
     public synchronized void onError(String msg){
         // 含缺失条目的列表不再作为错误上报（完整行照常可用）；保留旧码的兜底文案，避免任何历史路径把连接问题写错。
         message="WIRE_FACE_LIST_INCOMPLETE".equals(msg)
-                ? "手表列表有条目缺少版本等必需字段；该条目不会作为操作目标，其他表盘照常可用"
+                ? "Ada entri pada daftar jam tangan yang kekurangan field wajib seperti versi; entri tersebut tidak akan dijadikan target operasi, tampilan jam lain tetap dapat digunakan"
                 : msg;
         publish();
     }

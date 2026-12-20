@@ -98,17 +98,17 @@ internal object IntroductionContent {
     // 保留供现有说明弹窗中的复制 helper 编译使用；当前说明不生成链接片段。
     const val VMALL_URL = "https://www.vmall.com"
     val markdown = """
-        ### 项目说明
-        - 腕镜是一款用于管理华为手表表盘和安装第三方 HWT 表盘的 Android 应用，提供**直接安装**和**替换已有表盘**两种方式（其中替换法支持直装法失灵的新鸿蒙版本），支持采用兼容表盘协议的 WATCH、GT、FIT、BAND 等设备。
-        - 该版本（1.2.3）主要改善了部分旧式手表在认证后读取能力与产品信息的兼容性，为 BLE 连接补充分阶段诊断，并保存表盘分辨率、优化诊断日志中的上次设备信息。
-        ### 使用建议（必看！！！）
-        - 使用前请先**退出运动健康并清理其后台**，避免同时占用连接通道导致操作失败。
-        - 如果无法连接，注意需要同意手表上的配对请求；如果仍然无法连接，可依次进入手表设置-蓝牙-连接新手机，断开当前已连接的手机，再尝试连接。
-        - WATCH 系列切换模式后，若无法连接，可先断开连接，然后使用**重新协议绑定**。
-        - 建议使用内置功能**获取华为 ID**。填写错误可能导致手表询问是否清空数据，遇到此提示请勿确认，应取消并核对配置。
-        - 通过鸿蒙卓易通安装使用的用户，注意文件选择器的根目录实际为文件管理中的**兼容应用数据**目录。
-        - 正确的 HWT 文件有**三种格式**，安装方法也有**直装**和**替换**两种，其对不同设备的兼容性不同，详细说明将在选择 HWT 后提供，请**阅读后再操作**！
-        - 替换会**覆盖原表盘**，请先从运动健康下载免费表盘（建议从“官方免费表盘”中下载而非“表盘市场”中），或选择不再使用的表盘作为目标。原表盘可重新从运动健康中下载恢复。
+        ### Tentang Proyek
+        - WristMirror adalah aplikasi Android untuk mengelola tampilan jam Huawei dan memasang tampilan jam HWT pihak ketiga, menyediakan dua metode yaitu **pasang langsung** dan **ganti tampilan jam yang ada** (metode ganti mendukung versi HarmonyOS terbaru di mana pasang langsung tidak berfungsi), serta mendukung perangkat WATCH, GT, FIT, BAND, dan lainnya yang kompatibel dengan protokol tampilan jam.
+        - Versi ini (1.2.3) terutama meningkatkan kompatibilitas pembacaan kapabilitas dan informasi produk setelah autentikasi pada beberapa jam tangan lama, menambahkan diagnostik bertahap untuk koneksi BLE, menyimpan resolusi tampilan jam, serta mengoptimalkan informasi perangkat terakhir pada log diagnostik.
+        ### Saran Penggunaan (Wajib Baca!)
+        - Sebelum menggunakan, harap **keluar dari Huawei Health dan bersihkan dari latar belakang** agar tidak berebut saluran koneksi yang menyebabkan operasi gagal.
+        - Jika gagal terhubung, pastikan menyetujui permintaan pemasangan (pairing) di jam tangan; jika masih gagal, buka Pengaturan jam tangan - Bluetooth - Hubungkan ponsel baru, putuskan ponsel yang terhubung saat ini, lalu coba hubungkan kembali.
+        - Setelah beralih mode pada seri WATCH, jika gagal terhubung, putuskan koneksi terlebih dahulu lalu gunakan **Ikat Ulang Protokol**.
+        - Disarankan menggunakan fitur bawaan **Ambil Huawei ID**. Salah mengisi dapat menyebabkan jam tangan menanyakan apakah ingin menghapus data; jika muncul peringatan tersebut, jangan setujui—batalkan dan periksa kembali konfigurasi.
+        - Bagi pengguna yang memasang melalui Zhuoyitong di HarmonyOS, perhatikan bahwa direktori root pemilih file sebenarnya adalah folder **Data Aplikasi Kompatibel** di Pengelola File.
+        - File HWT yang valid memiliki **tiga format**, dan metode pemasangan juga ada dua yaitu **pasang langsung** dan **ganti**, dengan kompatibilitas berbeda untuk tiap perangkat. Penjelasan lengkap akan ditampilkan setelah memilih HWT—harap **baca terlebih dahulu sebelum melanjutkan**!
+        - Penggantian akan **menimpa tampilan jam asli**. Unduh tampilan jam gratis terlebih dahulu dari Huawei Health (disarankan dari "Tampilan Jam Gratis Resmi", bukan "Pasar Tampilan Jam"), atau pilih tampilan jam yang tidak lagi digunakan sebagai target. Tampilan jam asli dapat diunduh ulang dari Huawei Health untuk dipulihkan.
     """.trimIndent()
 
     val sections: List<IntroductionSection> = parse(markdown)

@@ -78,7 +78,7 @@ private fun WatchRequestedPinDialog(state: AppUiState, actions: AppActions) {
     }
     WindowDialog(
         show = !cancelled,
-        title = "手表请求配对码",
+        title = "Jam Tangan Meminta Kode Pemasangan",
         summary = state.pinMessage.uiText(),
         onDismissRequest = ::cancel,
     ) {
@@ -88,7 +88,7 @@ private fun WatchRequestedPinDialog(state: AppUiState, actions: AppActions) {
                 onValueChange = { value ->
                     if (value.length <= 16 && value.all { it in '0'..'9' }) pin = value
                 },
-                label = "输入手表显示的 PIN",
+                label = "Masukkan PIN yang tampil di jam tangan",
                 modifier = Modifier.fillMaxWidth(),
                 singleLine = true,
                 enabled = !submitted,
@@ -97,11 +97,11 @@ private fun WatchRequestedPinDialog(state: AppUiState, actions: AppActions) {
                 keyboardActions = KeyboardActions(onDone = { submit() }),
             )
             Spacer(Modifier.height(12.dp))
-            MutedText(if (submitted) "配对码已提交，等待手表响应。" else "请输入手表上显示的配对码。")
+            MutedText(if (submitted) "Kode pemasangan terkirim, menunggu respons jam tangan." else "Masukkan kode pemasangan yang ditampilkan di jam tangan.")
             Spacer(Modifier.height(18.dp))
             Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                ActionButton("取消连接", ::cancel, Modifier.weight(1f))
-                ActionButton("提交配对码", ::submit, Modifier.weight(1f), primary = true, enabled = pin.isNotBlank() && !submitted)
+                ActionButton("Batal Hubungkan", ::cancel, Modifier.weight(1f))
+                ActionButton("Kirim Kode", ::submit, Modifier.weight(1f), primary = true, enabled = pin.isNotBlank() && !submitted)
             }
         }
     }

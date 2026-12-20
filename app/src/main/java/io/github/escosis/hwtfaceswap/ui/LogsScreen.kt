@@ -44,13 +44,13 @@ internal fun LogsScreen(
     DisposableEffect(owner) { onDispose { owner.set(false) } }
     val busy = logsBusy(state)
     CollapsingPage(
-        title = "运行日志",
+        title = "Log Aplikasi",
         fullscreen = true,
         navigationIcon = {
             IconButton(onClick = onBack) {
                 Icon(
                     painter = painterResource(R.drawable.ic_keyboard_backspace),
-                    contentDescription = "返回",
+                    contentDescription = "Kembali",
                     modifier = Modifier.size(24.dp),
                     tint = MiuixTheme.colorScheme.onSurface,
                 )
@@ -66,15 +66,15 @@ internal fun LogsScreen(
                 Card(Modifier.fillMaxWidth()) {
                     Column {
                         ArrowPreference(
-                            title = "导出日志",
-                            summary = "通过系统文档保存器导出诊断记录",
+                            title = "Ekspor Log",
+                            summary = "Ekspor catatan diagnostik melalui penyimpan dokumen sistem",
                             startAction = { PreferenceIcon(R.drawable.ic_file_upload) },
                             enabled = state.logs.isNotEmpty(),
                             onClick = { if(owner.get() && latestState.logs.isNotEmpty()) onExportLogs() },
                         )
                         ArrowPreference(
-                            title = "清空日志",
-                            summary = "清除本次运行的诊断记录",
+                            title = "Bersihkan Log",
+                            summary = "Hapus catatan diagnostik untuk sesi ini",
                             startAction = { PreferenceIcon(R.drawable.ic_clean) },
                             enabled = !busy && state.logs.isNotEmpty(),
                             onClick = {
@@ -85,7 +85,7 @@ internal fun LogsScreen(
                     }
                 }
             }
-            item(key = "log_count") { SectionHeading("日志记录（${state.logs.size}）") }
+            item(key = "log_count") { SectionHeading("Catatan Log (${state.logs.size})") }
             item(key = "log_text") {
                 Card(Modifier.fillMaxWidth(), insideMargin = PaddingValues(16.dp)) {
                     SelectionContainer {
@@ -96,7 +96,7 @@ internal fun LogsScreen(
                             if(state.logs.isEmpty()) {
                                 item(key = "empty_logs") {
                                     Text(
-                                        text = "暂无运行日志，连接设备或执行操作后生成。",
+                                        text = "Belum ada log aplikasi; akan muncul setelah menghubungkan perangkat atau menjalankan operasi.",
                                         fontFamily = FontFamily.Monospace,
                                         fontSize = 12.sp,
                                         lineHeight = 18.sp,

@@ -81,21 +81,21 @@ public final class FacePolicy {
      * WatchFaceWearService.getWatchType(II)：视频、相册、万花筒、穿戴，然后是贴纸。
      */
     public static String kind(TlvView.Face face) {
-        if(face==null)return "类型未确认";
-        if(face.extendedIdBytes!=0)return "长编号表盘";
+        if(face==null)return "Tipe belum dipastikan";
+        if(face.extendedIdBytes!=0)return "Tampilan Jam ID Panjang";
         String special=null;
-        if(has(face,VIDEO)||expand(face,EXPAND_VIDEO))special="视频表盘";
-        if(has(face,PHOTO)||expand(face,EXPAND_PHOTO))special="相册表盘";
-        if(has(face,KALEIDOSCOPE)||expand(face,EXPAND_KALEIDOSCOPE))special="万花筒表盘";
-        if(expand(face,EXPAND_WEAR))special="穿戴表盘";
-        if(expand(face,EXPAND_STICKER))special="趣味贴纸";
+        if(has(face,VIDEO)||expand(face,EXPAND_VIDEO))special="Tampilan Jam Video";
+        if(has(face,PHOTO)||expand(face,EXPAND_PHOTO))special="Tampilan Jam Galeri";
+        if(has(face,KALEIDOSCOPE)||expand(face,EXPAND_KALEIDOSCOPE))special="Tampilan Jam Kaleidoskop";
+        if(expand(face,EXPAND_WEAR))special="Tampilan Jam Wearable";
+        if(expand(face,EXPAND_STICKER))special="Stiker Interaktif";
         if(special!=null)return special;
-        if(!typeObserved(face) || (face.type.longValue()&~KNOWN_RAW_BITS)!=0)return "类型未确认";
-        if(effectiveExpandType(face)!=0)return "扩展类型未确认";
-        if(has(face,TRIAL))return "试用表盘";
-        if(has(face,PRESET))return "预置表盘";
-        if(!has(face,SUPPORT_DELETE))return "不可删除普通表盘";
-        return "普通表盘";
+        if(!typeObserved(face) || (face.type.longValue()&~KNOWN_RAW_BITS)!=0)return "Tipe belum dipastikan";
+        if(effectiveExpandType(face)!=0)return "Tipe ekstensi belum dipastikan";
+        if(has(face,TRIAL))return "Tampilan Jam Uji Coba";
+        if(has(face,PRESET))return "Tampilan Jam Bawaan";
+        if(!has(face,SUPPORT_DELETE))return "Tampilan Jam Biasa (Tidak Dapat Dihapus)";
+        return "Tampilan Jam Biasa";
     }
 
     /**

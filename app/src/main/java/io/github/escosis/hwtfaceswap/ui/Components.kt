@@ -357,7 +357,7 @@ internal fun NoticeCard(
         Text(text.uiText(), fontSize = 13.sp, lineHeight = 20.sp)
         if (onDismiss != null) {
             Spacer(Modifier.height(10.dp))
-            ActionButton("关闭提示", onDismiss)
+            ActionButton("Tutup Pesan", onDismiss)
         }
     }
 }
@@ -400,10 +400,10 @@ internal fun OperationCard(operation: OperationInfo) {
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
             Text(
                 text = when (operation.kind) {
-                    "source" -> "准备 HWT 文件"
-                    "replacement" -> "替换表盘"
-                    "deletion" -> "删除表盘"
-                    else -> "操作状态"
+                    "source" -> "Menyiapkan File HWT"
+                    "replacement" -> "Mengganti Tampilan Jam"
+                    "deletion" -> "Menghapus Tampilan Jam"
+                    else -> "Status Operasi"
                 },
                 fontSize = 16.sp,
                 fontWeight = FontWeight.SemiBold,
@@ -422,7 +422,7 @@ internal fun OperationCard(operation: OperationInfo) {
         }
         if (operation.active) {
             Spacer(Modifier.height(5.dp))
-            MutedText("操作进行中，请保持连接并等待。")
+            MutedText("Operasi sedang berlangsung, harap pertahankan koneksi dan tunggu.")
         }
         if (operation.active) {
             Spacer(Modifier.height(14.dp))

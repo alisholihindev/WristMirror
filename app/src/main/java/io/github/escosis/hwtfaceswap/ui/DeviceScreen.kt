@@ -432,7 +432,7 @@ internal fun DeviceScreen(
                 onUnpair = {
                     if (canUseTopControl(DeviceControl.UNPAIR, state, topControlsEpoch) && latestState.selectedDeviceAddress == state.selectedDeviceAddress) {
                         state.selectedDeviceAddress?.let { address ->
-                            val target = selectedDevice ?: NearbyWatch(address, state.watchName.ifBlank { "未知名称设备" }, false)
+                            val target = selectedDevice ?: NearbyWatch(address, state.watchName.ifBlank { "Perangkat Tanpa Nama" }, false)
                             unpairObservedWatch(target, state.connectionEpoch, state.unpairToken)
                         }
                     }
@@ -466,7 +466,7 @@ internal fun DeviceScreen(
         if (state.unpairMessage.isNotBlank()) {
             item(key = "unpair_status") {
                 SectionCard {
-                    Text("解除配对", style = MiuixTheme.textStyles.body1, fontWeight = FontWeight.Medium)
+                    Text("Lepas Pemasangan", style = MiuixTheme.textStyles.body1, fontWeight = FontWeight.Medium)
                     Spacer(Modifier.height(8.dp))
                     state.unpairAddress?.let { address ->
                         DeviceAddress(address)
@@ -477,15 +477,15 @@ internal fun DeviceScreen(
                         Spacer(Modifier.height(12.dp))
                         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                             if (state.unpairNeedsSettings) {
-                                ActionButton("系统蓝牙设置", onClick = {
+                                ActionButton("Pengaturan Bluetooth", onClick = {
                                     if (callbackOwner.get() && latestState.unpairing && !latestState.unpairWorking && latestState.unpairAddress == state.unpairAddress && latestState.unpairToken == state.unpairToken) latestActions.openUnpairSettings()
                                 }, modifier = Modifier.weight(1f), primary = true, enabled = !state.unpairWorking)
                             }
-                            ActionButton("重新检查", onClick = {
+                            ActionButton("Periksa Ulang", onClick = {
                                 if (callbackOwner.get() && latestState.unpairing && !latestState.unpairWorking && latestState.unpairAddress == state.unpairAddress && latestState.unpairToken == state.unpairToken) latestActions.retryUnpair()
                             }, modifier = Modifier.weight(1f), enabled = !state.unpairWorking)
                             if (state.unpairCancelable) {
-                                ActionButton("取消解除配对", onClick = {
+                                ActionButton("Batalkan", onClick = {
                                     if (callbackOwner.get() && latestState.unpairing && !latestState.unpairWorking && latestState.unpairCancelable && latestState.unpairToken == state.unpairToken) latestActions.cancelUnpair()
                                 }, modifier = Modifier.weight(1f), enabled = !state.unpairWorking)
                             }
@@ -497,19 +497,19 @@ internal fun DeviceScreen(
         if (state.savedDevices.isNotEmpty()) {
             item(key = "saved_watches") {
                 Column {
-                    SectionHeading("历史设备")
+                    SectionHeading("Riwayat Perangkat")
                     Card(Modifier.fillMaxWidth()) {
                         state.savedDevices.forEachIndexed { index, saved ->
                             val device = saved.nearby()
                             HistoryWatchPreference(
                                 device = device,
                                 summary = when {
-                                    UiPolicy.isUnpairTarget(state, device.address) -> "解除配对待完成"
-                                    state.connected && device.address.equals(state.deviceAddress, ignoreCase = true) -> "当前已连接"
-                                    device.address.isSelectedIn(state) && state.connecting -> "正在连接"
-                                    device.address.isSelectedIn(state) -> "已选择，点击查看操作"
-                                    index == 0 -> "上次连接，点击查看操作"
-                                    else -> "点击查看操作"
+                                    UiPolicy.isUnpairTarget(state, device.address) -> "Menunggu lepas pemasangan"
+                                    state.connected && device.address.equals(state.deviceAddress, ignoreCase = true) -> "Sedang terhubung"
+                                    device.address.isSelectedIn(state) && state.connecting -> "Sedang menghubungkan"
+                                    device.address.isSelectedIn(state) -> "Dipilih, ketuk untuk opsi"
+                                    index == 0 -> "Terakhir terhubung, ketuk untuk opsi"
+                                    else -> "Ketuk untuk melihat opsi"
                                 },
                                 enabled = canShowHistoryWindow(state) && !UiPolicy.isUnpairTarget(state, device.address),
                                 onClick = { openHistoryWindow(device, state.connectionEpoch) },
@@ -522,8 +522,8 @@ internal fun DeviceScreen(
         item(key = "add_watch") {
             Card(Modifier.fillMaxWidth()) {
                 ArrowPreference(
-                    title = "添加设备",
-                    summary = "搜索附近的手表",
+                    title = "Tambah Perangkat",
+                    summary = "Pindai jam tangan di sekitar",
                     startAction = { IconTile(WatchIcons.Search) },
                     enabled = canSelect,
                     onClick = ::openDiscovery,
@@ -664,7 +664,7 @@ private fun SelectedWatchCard(
             IconTile(WatchIcons.Watch, size = 32)
             Spacer(Modifier.width(10.dp))
             Text(
-                text = "连接手表",
+                text = "Hubungkan Jam Tangan",
                 modifier = Modifier.weight(1f),
                 style = MiuixTheme.textStyles.body1,
             )
@@ -678,30 +678,30 @@ private fun SelectedWatchCard(
         }
         MutedText(
             when {
-                selectedAddress == null -> "搜索附近设备，选择后配置华为 ID 并连接。"
-                UiPolicy.isUnpairTarget(state, selectedAddress) -> "解除配对尚未完成，请在下方状态中继续。"
-                state.quarantine -> "设备操作已暂停，请断开后重新连接。"
-                state.connected -> "在此管理连接，设备状态与信息可在主页查看。"
-                state.connecting -> "正在建立连接，可取消后重新选择设备。"
-                !state.accountConfigured || state.huaweiIdInput.isBlank() -> "请先为这台设备配置华为 ID。"
-                state.huaweiIdDirty -> "华为 ID 有未保存修改。"
-                else -> "连接后可管理此手表的表盘。"
+                selectedAddress == null -> "Pindai perangkat di sekitar, pilih lalu atur Huawei ID dan hubungkan."
+                UiPolicy.isUnpairTarget(state, selectedAddress) -> "Pelepasan pemasangan belum selesai, lanjutkan melalui status di bawah."
+                state.quarantine -> "Operasi perangkat dijeda, putuskan lalu hubungkan ulang."
+                state.connected -> "Kelola koneksi di sini; status dan info perangkat dapat dilihat di Beranda."
+                state.connecting -> "Sedang menghubungkan, Anda dapat membatalkan lalu memilih perangkat lain."
+                !state.accountConfigured || state.huaweiIdInput.isBlank() -> "Atur Huawei ID untuk perangkat ini terlebih dahulu."
+                state.huaweiIdDirty -> "Ada perubahan Huawei ID yang belum disimpan."
+                else -> "Setelah terhubung, Anda dapat mengelola tampilan jam perangkat ini."
             },
         )
         Spacer(Modifier.height(18.dp))
         when {
             state.connected -> Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                 ActionButton(
-                    "管理表盘", onOpenFaces, Modifier.weight(1f), primary = true,
+                    "Kelola Tampilan", onOpenFaces, Modifier.weight(1f), primary = true,
                     enabled = !state.quarantine && canShowDeviceWindow(state),
                 )
-                ActionButton("断开连接", onDisconnect, Modifier.weight(1f), enabled = canUseConnectionActions(state))
+                ActionButton("Putuskan", onDisconnect, Modifier.weight(1f), enabled = canUseConnectionActions(state))
             }
             state.connecting -> ActionButton(
-                "取消连接", onDisconnect, Modifier.fillMaxWidth(), enabled = canUseConnectionActions(state),
+                "Batal Hubungkan", onDisconnect, Modifier.fillMaxWidth(), enabled = canUseConnectionActions(state),
             )
             else -> ActionButton(
-                text = "连接手表",
+                text = "Hubungkan",
                 onClick = { invokeControl(DeviceControl.CONNECT, onConnect) },
                 modifier = Modifier.fillMaxWidth(),
                 primary = true,
@@ -711,7 +711,7 @@ private fun SelectedWatchCard(
         }
         Spacer(Modifier.height(10.dp))
         ActionButton(
-            text = "配置华为 ID",
+            text = "Atur Huawei ID",
             onClick = { invokeControl(DeviceControl.CONFIGURE_ID, onConfigureId) },
             modifier = Modifier.fillMaxWidth(),
             enabled = DeviceControlsPolicy.enabled(state, DeviceControl.CONFIGURE_ID),
@@ -723,7 +723,7 @@ private fun SelectedWatchCard(
             !state.unpairing && !state.scanning && !state.quarantine && canShowDeviceWindow(state)
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
             ActionButton(
-                text = "重新协议绑定",
+                text = "Ikat Ulang Protokol",
                 onClick = {
                     if (controlsOwner.get() && DeviceControlsPolicy.frameMatches(state, latestState) &&
                         !latestState.connected && !latestState.connecting && !latestState.unpairing
@@ -735,11 +735,11 @@ private fun SelectedWatchCard(
                 disabledHint = if (state.connected || state.connecting) ({
                     if (controlsOwner.get() && DeviceControlsPolicy.frameMatches(state, latestState) &&
                         canShowDeviceWindow(latestState) && (latestState.connected || latestState.connecting)
-                    ) Toast.makeText(context, "请先断开或取消连接，再重新协议绑定", Toast.LENGTH_SHORT).show()
+                    ) Toast.makeText(context, "Putuskan atau batalkan koneksi terlebih dahulu sebelum mengikat ulang protokol", Toast.LENGTH_SHORT).show()
                 }) else null,
             )
             ActionButton(
-                text = "解除配对",
+                text = "Lepas Pemasangan",
                 onClick = { invokeControl(DeviceControl.UNPAIR, onUnpair) },
                 modifier = Modifier.weight(1f),
                 destructive = true,
@@ -748,7 +748,7 @@ private fun SelectedWatchCard(
             )
         }
         Spacer(Modifier.height(14.dp))
-        MutedText("WATCH 系列切换模式后建议点击重新协议绑定。")
+        MutedText("Setelah beralih mode pada seri WATCH, disarankan menekan Ikat Ulang Protokol.")
     }
 }
 
@@ -759,7 +759,7 @@ private fun watchDisplayName(state: AppUiState, device: NearbyWatch?, address: S
     val activeName = state.watchName.takeIf {
         (state.connected || state.connecting) && address.isSelectedIn(state) && it.isNotBlank()
     }
-    return (deviceName ?: activeName ?: if (matchingDevice != null) "未命名手表" else "所选手表").uiText()
+    return (deviceName ?: activeName ?: if (matchingDevice != null) "Jam Tangan Tanpa Nama" else "Jam Tangan Terpilih").uiText()
 }
 
 @Composable
@@ -806,10 +806,10 @@ private fun HistoryWatchPreference(device: NearbyWatch, summary: String, enabled
         },
         enabled = enabled,
         onClick = onClick,
-        onClickLabel = "查看设备操作",
+        onClickLabel = "Lihat opsi perangkat",
     ) {
         Text(
-            text = device.name.ifBlank { "未命名手表" }.uiText(),
+            text = device.name.ifBlank { "Jam Tangan Tanpa Nama" }.uiText(),
             // body1 默认 16sp，比 ArrowPreference 的 headline1 默认 17sp 略小。
             style = MiuixTheme.textStyles.body1,
             fontWeight = FontWeight.Medium,

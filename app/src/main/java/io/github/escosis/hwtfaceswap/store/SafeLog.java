@@ -22,14 +22,14 @@ public final class SafeLog {
     private long sequence, lastNoisePublish, criticalEvictedRows, trafficEvictedRows;
     private boolean noisePublished, diskDirty, diskHasActive;
     private Noise activeNoise;
-    private String deviceContext = "设备名称=未知 型号代码=未知 固件版本=未知";
-    private String lastContext = "设备名称=未知 型号代码=未知 固件版本=未知 应用版本=未知";
+    private String deviceContext = "NamaPerangkat=Tidak diketahui KodeModel=Tidak diketahui Firmware=Tidak diketahui";
+    private String lastContext = "NamaPerangkat=Tidak diketahui KodeModel=Tidak diketahui Firmware=Tidak diketahui VersiAplikasi=Tidak diketahui";
 
     /** Retained separately from bounded rows, including after disconnect or log clearing. */
     public synchronized void deviceContext(String name, String model, String firmware) {
-        String next = "设备名称=" + quotedMetadata(sanitize(name == null ? "未知" : name)) +
-                " 型号代码=" + quotedMetadata(sanitize(model == null ? "未知" : model)) +
-                " 固件版本=" + quotedMetadata(sanitize(firmware == null ? "未知" : firmware));
+        String next = "NamaPerangkat=" + quotedMetadata(sanitize(name == null ? "Tidak diketahui" : name)) +
+                " KodeModel=" + quotedMetadata(sanitize(model == null ? "Tidak diketahui" : model)) +
+                " Firmware=" + quotedMetadata(sanitize(firmware == null ? "Tidak diketahui" : firmware));
         if (next.equals(deviceContext)) return;
         deviceContext = next;
         lastContext = deviceContext;
@@ -38,10 +38,10 @@ public final class SafeLog {
 
     /** 上次设备信息直接取自主页记录；不参与连接判断，也不冒充当前设备。 */
     public synchronized void lastDeviceContext(String name, String model, String firmware, String appVersion) {
-        lastContext = "设备名称=" + quotedMetadata(sanitize(name == null ? "未知" : name)) +
-                " 型号代码=" + quotedMetadata(sanitize(model == null ? "未知" : model)) +
-                " 固件版本=" + quotedMetadata(sanitize(firmware == null ? "未知" : firmware)) +
-                " 应用版本=" + quotedMetadata(sanitize(appVersion == null ? "未知" : appVersion));
+        lastContext = "NamaPerangkat=" + quotedMetadata(sanitize(name == null ? "Tidak diketahui" : name)) +
+                " KodeModel=" + quotedMetadata(sanitize(model == null ? "Tidak diketahui" : model)) +
+                " Firmware=" + quotedMetadata(sanitize(firmware == null ? "Tidak diketahui" : firmware)) +
+                " VersiAplikasi=" + quotedMetadata(sanitize(appVersion == null ? "Tidak diketahui" : appVersion));
     }
 
     private static final class Row {
@@ -205,8 +205,8 @@ public final class SafeLog {
     private void publish() { if (listener != null) listener.accept(lines()); }
     public synchronized String snapshot() {
         if (diskDirty) try { rewriteDisk(); diskDirty = false; } catch (IOException ignored) {}
-        StringBuilder b = new StringBuilder("腕镜诊断日志（脱敏元数据，最多400关键行/100流量行，256KiB）\n");
-        b.append("最近一次连接信息（不表示当前仍已连接）：").append(lastContext).append('\n');
+        StringBuilder b = new StringBuilder("Log Diagnostik WristMirror (metadata tersamarkan, maks. 400 baris utama / 100 baris trafik, 256 KiB)\n");
+        b.append("Info koneksi terakhir (tidak menandakan masih terhubung): ").append(lastContext).append('\n');
         b.append("\n");
         for (String line : lines()) b.append(line).append('\n');
         return b.toString();

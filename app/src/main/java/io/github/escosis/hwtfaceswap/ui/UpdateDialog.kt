@@ -112,21 +112,21 @@ fun UpdateDialog(
             verticalArrangement = Arrangement.spacedBy(16.dp),
         ) {
             Text(
-                "发现新版本",
+                "Versi Baru Tersedia",
                 modifier = Modifier.semantics { heading() },
                 style = MiuixTheme.textStyles.title3,
                 fontWeight = FontWeight.Medium,
                 color = MiuixTheme.colorScheme.onBackground,
             )
             Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                Text("当前版本：$currentVersion", style = MiuixTheme.textStyles.body2, color = MiuixTheme.colorScheme.onBackground)
-                Text("最新版本：${info.version}", style = MiuixTheme.textStyles.body2, color = MiuixTheme.colorScheme.onBackground)
+                Text("Versi saat ini: $currentVersion", style = MiuixTheme.textStyles.body2, color = MiuixTheme.colorScheme.onBackground)
+                Text("Versi terbaru: ${info.version}", style = MiuixTheme.textStyles.body2, color = MiuixTheme.colorScheme.onBackground)
             }
-            Text("前往发布页查看更新并下载 APK。", style = MiuixTheme.textStyles.body2, color = MiuixTheme.colorScheme.onBackground)
+            Text("Buka halaman rilis untuk melihat pembaruan dan mengunduh APK.", style = MiuixTheme.textStyles.body2, color = MiuixTheme.colorScheme.onBackground)
             // 退出期间保留按钮外观；重复点击由同步 owner/request 守卫拒绝。
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                ActionButton("稍后", { requestDismissal(UpdateDialogAction.DISMISS) }, Modifier.weight(1f))
-                ActionButton("打开发布页", { requestDismissal(UpdateDialogAction.OPEN_RELEASE) }, Modifier.weight(1f), primary = true)
+                ActionButton("Nanti", { requestDismissal(UpdateDialogAction.DISMISS) }, Modifier.weight(1f))
+                ActionButton("Buka Halaman Rilis", { requestDismissal(UpdateDialogAction.OPEN_RELEASE) }, Modifier.weight(1f), primary = true)
             }
         }
     }

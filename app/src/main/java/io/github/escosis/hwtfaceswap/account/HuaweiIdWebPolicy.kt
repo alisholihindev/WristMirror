@@ -25,7 +25,7 @@ object HuaweiIdWebPolicy {
     fun allowsNavigation(url: String?): Boolean = host(url)?.let { within(it, "vmall.com") || within(it, "huawei.com") } == true
     fun allowsEmbeddedNavigation(url: String?): Boolean = host(url) != null
     fun isMallPage(url: String?): Boolean = host(url)?.let { within(it, "vmall.com") } == true
-    fun displayHost(url: String?): String = host(url)?.takeIf { allowsNavigation(url) } ?: "华为商城"
+    fun displayHost(url: String?): String = host(url)?.takeIf { allowsNavigation(url) } ?: "Huawei Mall"
 
     /** Read only the exact uid cookie from fixed mall origins. Conflicting, oversized or ambiguous values fail closed. */
     fun idFromCookies(headers: List<String?>): String? {

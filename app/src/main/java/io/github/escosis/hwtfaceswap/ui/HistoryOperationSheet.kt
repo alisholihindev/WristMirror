@@ -69,7 +69,7 @@ internal fun HistoryOperationDialog(
     inHistoryWindow: Boolean = false,
 ) {
     val currentPresentation = HistoryOperationPresentation(
-        name = device.name.ifBlank { "未命名手表" }.uiText(),
+        name = device.name.ifBlank { "Jam Tangan Tanpa Nama" }.uiText(),
         address = device.address,
         connected = state.connected,
         targetConnected = device.address.equals(state.deviceAddress, true),
@@ -91,14 +91,14 @@ internal fun HistoryOperationDialog(
         ) {
             HuaweiIdDeviceCard(presentation.name, presentation.address)
             ActionButton(
-                text = "连接手表",
+                text = "Hubungkan",
                 onClick = {
                     if (isCurrent() && canConnect) {
                         when (onConnect()) {
                             HistoryConnectResult.STARTED -> Unit
                             HistoryConnectResult.CONFIGURE_ID -> onConfigureHuaweiId()
                             HistoryConnectResult.UNAVAILABLE -> if (isCurrent()) {
-                                feedback = "当前无法连接这台设备，请核对配置或稍后重试。"
+                                feedback = "Saat ini tidak dapat menghubungkan perangkat ini, periksa konfigurasi atau coba lagi nanti."
                             }
                         }
                     }
@@ -109,31 +109,31 @@ internal fun HistoryOperationDialog(
             )
             if (presentation.connected) {
                 MutedText(
-                    if (presentation.targetConnected) "这台设备当前已连接。"
-                    else "请先断开当前连接，再连接这台设备。",
+                    if (presentation.targetConnected) "Perangkat ini sedang terhubung."
+                    else "Putuskan koneksi saat ini terlebih dahulu sebelum menghubungkan perangkat ini.",
                 )
             }
             ActionButton(
-                text = "配置华为 ID",
+                text = "Atur Huawei ID",
                 onClick = { if (isCurrent() && canEditHuaweiId) onConfigureHuaweiId() },
                 modifier = Modifier.fillMaxWidth(),
                 enabled = presentation.canEditHuaweiId,
             )
             ActionButton(
-                text = "解除配对",
+                text = "Lepas Pemasangan",
                 onClick = { if (isCurrent() && canUnpair) onUnpair() },
                 modifier = Modifier.fillMaxWidth(),
                 destructive = true,
                 enabled = presentation.canUnpair,
             )
-            if (presentation.unpairing) MutedText("已有设备等待解除配对核实，请先完成下方状态中的检查。")
+            if (presentation.unpairing) MutedText("Sudah ada perangkat menunggu verifikasi lepas pemasangan, selesaikan pemeriksaan pada status di bawah.")
             if (feedback.isNotBlank()) MutedText(feedback)
             // LocalDismissState 是 0.9.3 提供的可空、无参 dismiss 请求；不是动画完成通知。
-            ActionButton("关闭", onClick = { if (isCurrent()) dismiss?.invoke() }, modifier = Modifier.fillMaxWidth())
+            ActionButton("Tutup", onClick = { if (isCurrent()) dismiss?.invoke() }, modifier = Modifier.fillMaxWidth())
         }
     }
     if (inHistoryWindow) panelContent()
-    else WindowDialog(show = show, title = "设备操作", onDismissRequest = onDismiss,
+    else WindowDialog(show = show, title = "Opsi Perangkat", onDismissRequest = onDismiss,
         onDismissFinished = onDismissFinished, content = panelContent)
 }
 
@@ -219,7 +219,7 @@ internal fun HuaweiIdDialog(
             HuaweiIdDeviceCard(presentation.name, presentation.address)
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
                 Text(
-                    "这台设备的华为 ID",
+                    "Huawei ID Perangkat Ini",
                     modifier = Modifier.weight(1f),
                     style = MiuixTheme.textStyles.body1,
                     fontWeight = FontWeight.Medium,
@@ -227,9 +227,9 @@ internal fun HuaweiIdDialog(
                 Spacer(Modifier.width(8.dp))
                 Badge(
                     text = when {
-                        presentation.dirty -> "待保存"
-                        presentation.configured -> "已保存"
-                        else -> "待配置"
+                        presentation.dirty -> "Belum Disimpan"
+                        presentation.configured -> "Tersimpan"
+                        else -> "Belum Diatur"
                     },
                     highlighted = presentation.configured && !presentation.dirty,
                 )
@@ -237,7 +237,7 @@ internal fun HuaweiIdDialog(
             MiuixField(
                 value = presentedValue,
                 onValueChange = { if (isCurrent() && canEdit && !acquisition.busy) onValueChange(it) },
-                label = "输入华为 ID",
+                label = "Masukkan Huawei ID",
                 enabled = presentation.canEdit && !acquisition.busy,
                 retainOutlineWhenDisabled = true,
                 keyboardType = KeyboardType.Text,
@@ -249,7 +249,7 @@ internal fun HuaweiIdDialog(
                         enabled = !acquisition.busy,
                     ) {
                         Text(
-                            if (visiblyRevealed) "隐藏" else "显示",
+                            if (visiblyRevealed) "Sembunyikan" else "Tampilkan",
                             style = MiuixTheme.textStyles.body2,
                             color = MiuixTheme.colorScheme.primary,
                         )
@@ -257,11 +257,11 @@ internal fun HuaweiIdDialog(
                 },
             )
             MutedText(
-                if (presentation.connected) "修改后保存，下次连接时生效。"
-                else "为这台设备填写与运动健康一致的华为 ID。",
+                if (presentation.connected) "Simpan perubahan agar berlaku pada koneksi berikutnya."
+                else "Isi Huawei ID yang sama dengan yang digunakan di Huawei Health.",
             )
             ActionButton(
-                text = "一键获取华为 ID",
+                text = "Ambil Huawei ID Otomatis",
                 onClick = acquisition.start,
                 modifier = Modifier.fillMaxWidth(),
                 primary = true,
@@ -269,7 +269,7 @@ internal fun HuaweiIdDialog(
             )
             if (!presentation.connected) {
                 ActionButton(
-                    text = "连接手表",
+                    text = "Hubungkan",
                     onClick = { if (isCurrent() && canConnect && !acquisition.busy) onConnect() },
                     modifier = Modifier.fillMaxWidth(),
                     primary = true,
@@ -277,9 +277,9 @@ internal fun HuaweiIdDialog(
                 )
             }
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                ActionButton("关闭", onClick = { if (isCurrent()) dismiss?.invoke() }, modifier = Modifier.weight(1f))
+                ActionButton("Tutup", onClick = { if (isCurrent()) dismiss?.invoke() }, modifier = Modifier.weight(1f))
                 ActionButton(
-                    text = "保存 ID",
+                    text = "Simpan ID",
                     onClick = { if (isCurrent() && canEdit && !acquisition.busy) onSave() },
                     modifier = Modifier.weight(1f),
                     primary = presentation.connected,
@@ -291,7 +291,7 @@ internal fun HuaweiIdDialog(
     if (inHistoryWindow) panelContent()
     else WindowDialog(
         show = show,
-        title = "配置华为 ID",
+        title = "Atur Huawei ID",
         onDismissRequest = onDismiss,
         onDismissFinished = {
             lastValue = ""
@@ -329,7 +329,7 @@ internal fun HistoryHuaweiIdDialog(
         if (!show || !isOwnerCurrent()) return@LaunchedEffect
         val id = onReadHuaweiId()
         if (!show || !isOwnerCurrent()) return@LaunchedEffect
-        if (id == null) feedback = "无法读取这台设备的华为 ID，请稍后重试。"
+        if (id == null) feedback = "Gagal membaca Huawei ID perangkat ini, silakan coba lagi nanti."
         else {
             draft = id
             savedId = id
@@ -342,7 +342,7 @@ internal fun HistoryHuaweiIdDialog(
     HuaweiIdDialog(
         show = show,
         incarnation = incarnation,
-        name = device.name.ifBlank { "未命名手表" }.uiText(),
+        name = device.name.ifBlank { "Jam Tangan Tanpa Nama" }.uiText(),
         address = device.address,
         value = draft,
         dirty = draft.trim() != savedId,
@@ -359,12 +359,12 @@ internal fun HistoryHuaweiIdDialog(
                     draft = value
                     savedId = value
                     feedback = ""
-                } else if (isCurrent()) feedback = "华为 ID 未保存，请核对输入或稍后重试。"
+                } else if (isCurrent()) feedback = "Huawei ID tidak tersimpan, periksa input atau coba lagi nanti."
             }
         },
         onConnect = {
             if (isCurrent() && canConnect && loaded && !onSaveAndConnect(draft.trim()) && isCurrent()) {
-                feedback = "当前无法连接这台设备，请核对配置或稍后重试。"
+                feedback = "Saat ini tidak dapat menghubungkan perangkat ini, periksa konfigurasi atau coba lagi nanti."
             }
         },
         onDismiss = onDismiss,

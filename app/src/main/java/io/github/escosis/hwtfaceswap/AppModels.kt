@@ -8,17 +8,17 @@ data class NearbyWatch(
     val name: String,
     val bonded: Boolean,
     val rssi: Int? = null,
-    val transport: String = "经典蓝牙",
+    val transport: String = "Bluetooth Klasik",
     /** 仅名称启发式，决定默认分组；不代表认证或表盘能力。 */
     val likelyHuawei: Boolean = true,
 ) {
-    val addressLabel: String get() = address.ifBlank { "地址未提供" }
+    val addressLabel: String get() = address.ifBlank { "Alamat tidak tersedia" }
 }
 /** 记录此前已就绪的连接，不代表设备当前的系统配对状态。 */
 data class SavedWatch(
     val address: String,
     val name: String,
-    val transport: String = "经典蓝牙",
+    val transport: String = "Bluetooth Klasik",
     val lastConnectedAt: Long = 0L,
     /** 同一 MAC 首次可靠读到的根层 0A 型号；缺失不覆盖，随原历史删除路径清除。 */
     val model: String? = null,
@@ -38,13 +38,13 @@ data class FaceItem(
     val name: String? = null,
     val current: Boolean = false,
     val selectable: Boolean = false,
-    val kind: String = "类型未确认",
+    val kind: String = "Tipe belum dipastikan",
     val activatable: Boolean = false,
     val deletable: Boolean = selectable,
 ) {
     val title: String get() = when (kind) {
-        "趣味贴纸", "相册表盘", "视频表盘" -> kind
-        else -> name?.takeIf { it.isNotBlank() } ?: "表盘 $id"
+        "Stiker Interaktif", "Tampilan Jam Galeri", "Tampilan Jam Video" -> kind
+        else -> name?.takeIf { it.isNotBlank() } ?: "Tampilan jam $id"
     }
 }
 data class SourceInfo(
@@ -62,7 +62,7 @@ data class SourceInfo(
     /** 只列已成功冻结的直装载荷；检测到但未准备好的类型不能被操作。 */
     val payloadKinds: List<String> = listOf("bin"),
     val detectedPayloadKinds: List<String> = payloadKinds,
-    val screen: String = "未提供",
+    val screen: String = "Tidak tersedia",
     val payloadDiagnostic: String = "",
     /** 同一文件重新导入也更换 UI owner；本地序号不是线上资源或随机数。 */
     val importToken: Long = 0,
@@ -103,7 +103,7 @@ data class ActionPrompt(
     val message: String,
     val destructive: Boolean,
     val positiveLabel: String,
-    val negativeLabel: String = "取消",
+    val negativeLabel: String = "Batal",
 )
 data class AppUiState(
     val theme: ThemeMode = ThemeMode.SYSTEM,
@@ -124,14 +124,14 @@ data class AppUiState(
     val huaweiIdInput: String = "",
     val phaseCode: String = "IDLE",
     val connectionEpoch: Long = 0,
-    val phase: String = "尚未连接",
-    val detail: String = "搜索设备，输入华为 ID 后连接",
+    val phase: String = "Belum terhubung",
+    val detail: String = "Pindai perangkat, masukkan Huawei ID lalu hubungkan",
     val connected: Boolean = false,
     val connecting: Boolean = false,
     val watchName: String = "",
     val deviceAddress: String = "",
-    val serialNumber: String = "未知",
-    val firmware: String = "未知",
+    val serialNumber: String = "Tidak diketahui",
+    val firmware: String = "Tidak diketahui",
     /** 当前已验证连接实际读到的型号；主页优先使用 savedDevices 中不可覆盖的同 MAC 缓存。 */
     val deviceModel: String? = null,
     val batteryPercent: Int? = null,
@@ -152,7 +152,7 @@ data class AppUiState(
     val activationDialog: ReplacementDialogInfo? = null,
     val prompt: ActionPrompt? = null,
     val needsPin: Boolean = false,
-    val pinMessage: String = "请在手表确认配对，输入手表显示的配对码",
+    val pinMessage: String = "Konfirmasi pemasangan di jam tangan, lalu masukkan kode pemasangan yang tampil di jam tangan",
     val accountConfigured: Boolean = false,
     val huaweiIdDirty: Boolean = false,
     // 解除配对包含系统设置/重试等待；只有真实 BOND_NONE 与持久清理均成功才结束。

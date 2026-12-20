@@ -165,7 +165,7 @@ class WatchViewModel(application: Application) : AndroidViewModel(application), 
             main.post {
                 val current = runtime.snapshot()
                 if (!closed && !removalBlocks(runtime.connection.address()) && requestedEpoch == runtime.connection.epoch() && current.epoch == requestedEpoch && current.code == "REBIND_CONFIRM")
-                    prompt("rebind", "重新协议绑定？", "重新绑定可能改变手表与其他应用的连接关系，是否继续？", true, "确认重新绑定",
+                    prompt("rebind", "Ikat Ulang Protokol?", "Mengikat ulang dapat mengubah hubungan koneksi jam tangan dengan aplikasi lain. Lanjutkan?", true, "Konfirmasi Ikat Ulang",
                         { runtime.connection.confirmRebind(requestedEpoch) }, { runtime.connection.disconnectIfEpoch(requestedEpoch) })
             }
         }
@@ -178,8 +178,8 @@ class WatchViewModel(application: Application) : AndroidViewModel(application), 
     init {
         observeSuccessfulDevices(runtime, app)
         applyRemoval(runtime.unpair.snapshot())
-        val history = runCatching { savedWatches.devices() }.getOrElse { message("无法读取设备记录：${Core.code(it)}"); emptyList() }
-        val autoConnect = runCatching { savedWatches.autoConnect() }.getOrElse { message("无法读取自动连接设置：${Core.code(it)}"); false }
+        val history = runCatching { savedWatches.devices() }.getOrElse { message("Gagal membaca riwayat perangkat: ${Core.code(it)}"); emptyList() }
+        val autoConnect = runCatching { savedWatches.autoConnect() }.getOrElse { message("Gagal membaca pengaturan sambung otomatis: ${Core.code(it)}"); false }
         val autoCheck = prefs.getBoolean("auto_check_update", true)
         val version = runCatching { app.packageManager.getPackageInfo(app.packageName, 0).versionName }.getOrNull()?.takeIf { it.isNotBlank() } ?: "1.0.1"
         mutable.update { it.copy(savedDevices = history, autoConnect = autoConnect, autoCheckUpdate = autoCheck, appVersion = version) }
@@ -192,7 +192,7 @@ class WatchViewModel(application: Application) : AndroidViewModel(application), 
             ?: history.firstOrNull { !removalBlocks(it.address) }?.address
         if(initialAddress != null) {
             val device = deviceMetadata(initialAddress)
-            mutable.update { it.copy(selectedDeviceAddress = initialAddress, watchName = device?.name ?: "华为手表") }
+            mutable.update { it.copy(selectedDeviceAddress = initialAddress, watchName = device?.name ?: "Jam Tangan Huawei") }
         }
         restoreHuaweiId(initialAddress)
         // 先同步读取实际快照，再允许活动页面消费启动连接机会。
@@ -244,56 +244,56 @@ class WatchViewModel(application: Application) : AndroidViewModel(application), 
     // 只缩短界面说明；Controller 的原始原因、日志与状态判据保持不变。
     private fun removalUiMessage(s: DeviceRemovalController.Snapshot): String {
         if(s.message.isBlank()) return ""
-        if(s.success) return "配对已解除，设备资料已清除"
+        if(s.success) return "Pemasangan telah dilepas dan data perangkat dibersihkan"
         val detail = s.message
         return when {
-            detail.startsWith("无法读取待处理解除配对标记") -> "无法读取待处理状态，请重新打开应用。"
-            detail.startsWith("系统蓝牙未开启") -> "蓝牙已关闭，请开启后重新检查。"
-            detail.startsWith("附近设备连接权限不可用") -> "请在系统应用权限中授予附近设备权限后重新检查。"
-            detail.startsWith("无法可靠读取此 MAC") -> "无法确认配对状态，请重新检查。"
-            detail.contains("本应用清理尚未可靠保存") -> "设备资料清理未完成，请重新检查"
-            detail.startsWith("待处理标记或连接停止未可靠完成") -> "操作未完成，请重新检查。"
-            detail.contains("当前表盘操作尚未结束") || detail.startsWith("请先结束当前表盘操作") -> "请先结束当前表盘操作。"
-            s.needsSettings -> "请在系统蓝牙设置解除配对后返回检查"
-            s.pending -> "正在确认解除配对"
-            else -> "操作未完成，请重新检查。"
+            detail.startsWith("Gagal membaca penanda lepas pemasangan") -> "Gagal membaca status tertunda, silakan buka ulang aplikasi."
+            detail.startsWith("Bluetooth sistem tidak aktif") -> "Bluetooth mati, aktifkan lalu periksa kembali."
+            detail.startsWith("Izin koneksi perangkat sekitar tidak tersedia") -> "Berikan izin perangkat sekitar di pengaturan aplikasi sistem lalu periksa kembali."
+            detail.startsWith("Tidak dapat membaca status MAC ini") -> "Tidak dapat memastikan status pemasangan, silakan periksa kembali."
+            detail.contains("pembersihan aplikasi belum tersimpan") -> "Pembersihan data perangkat belum selesai, silakan periksa kembali"
+            detail.startsWith("Penanda tertunda atau penghentian koneksi belum selesai") -> "Operasi belum selesai, silakan periksa kembali."
+            detail.contains("operasi tampilan jam saat ini belum selesai") || detail.startsWith("Selesaikan operasi tampilan jam saat ini") -> "Selesaikan operasi tampilan jam saat ini terlebih dahulu."
+            s.needsSettings -> "Lepas pemasangan di pengaturan Bluetooth sistem lalu kembali untuk memeriksa"
+            s.pending -> "Memastikan pelepasan pemasangan"
+            else -> "Operasi belum selesai, silakan periksa kembali."
         }
     }
     private fun phaseLabel(code: String): String = when (code) {
-        "IDLE" -> "尚未连接"
-        "CONNECTING" -> "连接手表"
-        "SYSTEM_PAIRING" -> "等待系统配对"
-        "LINK_PARAMS", "DEVICE_STATUS" -> "读取链路参数"
-        "SECURITY", "LITE_AUTH", "ISO_AUTH", "BOND_PARAMS", "BOND_KEY" -> "验证设备认证"
-        "LEGACY_AUTH" -> "验证旧式设备认证"
-        "LEGACY_GATT_AUTH" -> "验证旧式 BLE 设备应答"
-        "LEGACY_GATT_BIND_STATUS" -> "读取旧式 BLE 绑定状态"
-        "LEGACY_PRODUCT", "LEGACY_SERVICES", "LEGACY_COMMANDS" -> "读取旧式设备信息和能力"
-        "LEGACY_READY" -> "已连接（旧式蓝牙）"
-        "PIN_REQUEST", "PIN_INPUT" -> "等待配对码"
-        "VERIFY_SESSION" -> "验证当前会话密钥"
-        "COMMAND_CAPS", "EXPAND_CAPS" -> "认证已通过，读取设备能力"
-        "ACCOUNT", "SETTINGS", "AGREEMENTS", "REVERSE_CAPS", "SETUP_DEVICE", "ACTIVITY_TYPES", "WEAR_STATUS", "CONNECT_NOTIFY" -> "认证已通过，完成连接初始化"
-        "AGREEMENT_CONFIRM" -> "完成连接初始化"
-        "REBIND_CONFIRM", "REBINDING" -> "重新协议绑定"
-        "READY" -> "连接就绪"
-        else -> "连接未完成"
+        "IDLE" -> "Belum terhubung"
+        "CONNECTING" -> "Menghubungkan jam tangan"
+        "SYSTEM_PAIRING" -> "Menunggu pemasangan sistem"
+        "LINK_PARAMS", "DEVICE_STATUS" -> "Membaca parameter tautan"
+        "SECURITY", "LITE_AUTH", "ISO_AUTH", "BOND_PARAMS", "BOND_KEY" -> "Memverifikasi autentikasi perangkat"
+        "LEGACY_AUTH" -> "Memverifikasi autentikasi perangkat lama"
+        "LEGACY_GATT_AUTH" -> "Memverifikasi respons BLE perangkat lama"
+        "LEGACY_GATT_BIND_STATUS" -> "Membaca status ikatan BLE lama"
+        "LEGACY_PRODUCT", "LEGACY_SERVICES", "LEGACY_COMMANDS" -> "Membaca info dan kapabilitas perangkat lama"
+        "LEGACY_READY" -> "Terhubung (Bluetooth lama)"
+        "PIN_REQUEST", "PIN_INPUT" -> "Menunggu kode pemasangan"
+        "VERIFY_SESSION" -> "Memverifikasi kunci sesi saat ini"
+        "COMMAND_CAPS", "EXPAND_CAPS" -> "Autentikasi berhasil, membaca kapabilitas perangkat"
+        "ACCOUNT", "SETTINGS", "AGREEMENTS", "REVERSE_CAPS", "SETUP_DEVICE", "ACTIVITY_TYPES", "WEAR_STATUS", "CONNECT_NOTIFY" -> "Autentikasi berhasil, menyelesaikan inisialisasi koneksi"
+        "AGREEMENT_CONFIRM" -> "Menyelesaikan inisialisasi koneksi"
+        "REBIND_CONFIRM", "REBINDING" -> "Mengikat ulang protokol"
+        "READY" -> "Koneksi siap"
+        else -> "Koneksi belum selesai"
     }
     private fun operationLabel(kind: String, stage: String, active: Boolean, failed: Boolean, metadata: String = ""): String = when(stage) {
         "COMPLETED" -> DirectInstallState.completionNotice(metadata)
         "LISTED" -> if(kind == "direct_install") {
-            if(!active && !failed) "表盘已安装" else if(failed) "安装结果未确认" else "正在核对安装结果"
-        } else if(!active && !failed) "表盘已替换" else if(failed) "替换结果未确认" else "正在核对替换结果"
-        "DELETED" -> if(!active && !failed) "表盘已删除" else if(failed) "删除结果未确认" else "正在核对删除结果"
-        "ACTIVATED" -> if(!active && !failed) "表盘已启用" else if(failed) "启用结果未确认" else "正在核对启用结果"
-        "NO_TRANSFER" -> "设备未要求文件，本次未传输"
-        "PRECHECK_FAILED" -> if(kind == "deletion") "删除未开始，尚未向手表发送指令" else if(kind == "activation") "启用未开始，请刷新后重试" else "替换未开始，尚未向手表发送指令"
-        "TIMED_OUT" -> "操作超时，请重新连接并查询"
-        "FAILED", "CANCELLED" -> OperationFailureText.forReason(metadata) ?: "操作未可靠完成，请重新连接并查询"
-        "WAIT_OPERATION", "WAIT_DEVICE" -> "等待设备接受回执"
-        "TRANSFERRING" -> "传输原始内容"
-        "WAIT_REPORT", "WAIT_POST" -> "等待手表报告与应用确认（最长30秒）"
-        "WAIT_LIST" -> if(kind == "deletion") "核对删除后的两次新列表" else if(kind == "activation") "核对当前表盘" else "核对新版本列表"
+            if(!active && !failed) "Tampilan jam terpasang" else if(failed) "Hasil pemasangan belum terkonfirmasi" else "Memeriksa hasil pemasangan"
+        } else if(!active && !failed) "Tampilan jam terganti" else if(failed) "Hasil penggantian belum terkonfirmasi" else "Memeriksa hasil penggantian"
+        "DELETED" -> if(!active && !failed) "Tampilan jam terhapus" else if(failed) "Hasil penghapusan belum terkonfirmasi" else "Memeriksa hasil penghapusan"
+        "ACTIVATED" -> if(!active && !failed) "Tampilan jam diaktifkan" else if(failed) "Hasil pengaktifan belum terkonfirmasi" else "Memeriksa hasil pengaktifan"
+        "NO_TRANSFER" -> "Perangkat tidak meminta file, tidak ada transfer kali ini"
+        "PRECHECK_FAILED" -> if(kind == "deletion") "Penghapusan belum dimulai, belum ada perintah dikirim ke jam tangan" else if(kind == "activation") "Pengaktifan belum dimulai, segarkan lalu coba lagi" else "Penggantian belum dimulai, belum ada perintah dikirim ke jam tangan"
+        "TIMED_OUT" -> "Operasi habis waktu, hubungkan ulang lalu periksa"
+        "FAILED", "CANCELLED" -> OperationFailureText.forReason(metadata) ?: "Operasi tidak selesai dengan andal, hubungkan ulang lalu periksa"
+        "WAIT_OPERATION", "WAIT_DEVICE" -> "Menunggu konfirmasi penerimaan dari perangkat"
+        "TRANSFERRING" -> "Mentransfer konten asli"
+        "WAIT_REPORT", "WAIT_POST" -> "Menunggu laporan jam tangan dan konfirmasi penerapan (maks. 30 detik)"
+        "WAIT_LIST" -> if(kind == "deletion") "Memeriksa dua daftar terbaru setelah penghapusan" else if(kind == "activation") "Memeriksa tampilan jam saat ini" else "Memeriksa daftar versi baru"
         else -> stage
     }
     private fun replacementIdentityMatches(dialog: ReplacementDialogInfo?, identity: WatchfaceManager.ReplacementIdentity?): Boolean =
@@ -312,9 +312,9 @@ class WatchViewModel(application: Application) : AndroidViewModel(application), 
         if(!replacementIdentityMatches(dialog, s.replacementDialogIdentity)) return null
         val operation = dialog.operation
         val detail = when {
-            operation.stage == "PRECHECK_FAILED" -> if(operation.kind == "direct_install") "安装未开始：${operation.detail}" else replacementError(operation.detail)
-            operation.stage == "CANCELLED" && operation.detail == "USER_CANCELLED_BEFORE_SEND" -> "替换已取消，尚未向手表发送指令"
-            operation.stage == "CANCELLED" -> "替换已取消，请重新连接并查询"
+            operation.stage == "PRECHECK_FAILED" -> if(operation.kind == "direct_install") "Pemasangan belum dimulai: ${operation.detail}" else replacementError(operation.detail)
+            operation.stage == "CANCELLED" && operation.detail == "USER_CANCELLED_BEFORE_SEND" -> "Penggantian dibatalkan, belum ada perintah dikirim ke jam tangan"
+            operation.stage == "CANCELLED" -> "Penggantian dibatalkan, hubungkan ulang lalu periksa"
             else -> operationLabel(operation.kind, operation.stage, operation.active, operation.failed, operation.detail)
         }
         return dialog.copy(operation = operation.copy(detail = detail))
@@ -367,8 +367,8 @@ class WatchViewModel(application: Application) : AndroidViewModel(application), 
         val activation = activationDialog(s)
         val dialog = replacement ?: deletion ?: activation
         val op = when {
-            preparing -> OperationInfo("source", "PREPARING", "读取并冻结本地 HWT", null, true, false)
-            queuedStart != null -> OperationInfo(queuedStart.kind, "WAIT_OPERATION", if(queuedStart.kind == "deletion") "正在开始删除" else "正在开始替换", null, true, false)
+            preparing -> OperationInfo("source", "PREPARING", "Membaca dan membekukan HWT lokal", null, true, false)
+            queuedStart != null -> OperationInfo(queuedStart.kind, "WAIT_OPERATION", if(queuedStart.kind == "deletion") "Memulai penghapusan" else "Memulai penggantian", null, true, false)
             dialog != null && (dialog.operation.active || !s.active) -> dialog.operation
             fileOnlyPreview && !s.active && !s.failed -> OperationInfo()
             else -> OperationInfo(s.kind, s.stage, operationLabel(s.kind, s.stage, s.active, s.failed, s.operationDetail), s.progress, s.active, s.failed)
@@ -377,7 +377,7 @@ class WatchViewModel(application: Application) : AndroidViewModel(application), 
         if(s.ready) queuedConnectEpoch = null
         val listMessage = watchfaceListError(s.message)
         mutable.update { old -> old.copy(phaseCode = s.code, connectionEpoch = s.epoch,
-            phase = if(queuedConnectEpoch != null) "连接手表" else phaseLabel(s.code), detail = connectionDetail(s),
+            phase = if(queuedConnectEpoch != null) "Menghubungkan jam tangan" else phaseLabel(s.code), detail = connectionDetail(s),
             connected = s.ready, connecting = UiPolicy.connecting(s.ready, s.connecting, queuedConnectEpoch != null),
             watchName = if(queuedConnectEpoch != null) sessionDevice?.name ?: old.watchName else device?.name ?: old.watchName,
             deviceAddress = s.deviceAddress, serialNumber = s.serialNumber, firmware = s.firmware, deviceModel = s.deviceModel,
@@ -411,15 +411,15 @@ class WatchViewModel(application: Application) : AndroidViewModel(application), 
         if(mutable.value.prompt?.kind == "rebind" && runtime.snapshot().code != "REBIND_CONFIRM") invalidatePrompt()
     }
     private fun connectionDetail(s: AppRuntime.Snapshot): String = when(s.code) {
-        "AGREEMENT_CONFIRM" -> "继续连接初始化"
-        "SYSTEM_PAIRING" -> "请在手机和手表确认系统配对"
-        "ACCOUNT" -> "同步华为 ID"
-        "PIN_REQUEST" -> "请求手表配对信息"
-        "PIN_INPUT" -> "输入手表显示的配对码"
-        "BOND_PARAMS" -> "读取协议绑定参数"
-        "BOND_KEY" -> "完成协议绑定"
-        "REBINDING" -> "正在重新进行协议绑定"
-        "READY" -> if(s.detail.contains("部分可选回执未确认")) "连接初始化完成；部分可选回执未确认" else "连接初始化完成"
+        "AGREEMENT_CONFIRM" -> "Melanjutkan inisialisasi koneksi"
+        "SYSTEM_PAIRING" -> "Konfirmasi pemasangan sistem di ponsel dan jam tangan"
+        "ACCOUNT" -> "Menyinkronkan Huawei ID"
+        "PIN_REQUEST" -> "Meminta informasi pemasangan jam tangan"
+        "PIN_INPUT" -> "Masukkan kode pemasangan yang tampil di jam tangan"
+        "BOND_PARAMS" -> "Membaca parameter ikatan protokol"
+        "BOND_KEY" -> "Menyelesaikan ikatan protokol"
+        "REBINDING" -> "Sedang mengikat ulang protokol"
+        "READY" -> if(s.detail.contains("sebagian balasan opsional belum terkonfirmasi")) "Inisialisasi koneksi selesai; sebagian balasan opsional belum terkonfirmasi" else "Inisialisasi koneksi selesai"
         "FAILED" -> ConnectionRecovery.describe(s.detail)
         else -> s.detail
     }
@@ -427,7 +427,7 @@ class WatchViewModel(application: Application) : AndroidViewModel(application), 
         ?: mutable.value.savedDevices.firstOrNull { it.address.equals(address, true) }?.nearby()
     private fun savedHuaweiId(address: String?): String = if(address == null || removalBlocks(address)) "" else runCatching {
         runtime.secure.huaweiId(address)
-    }.getOrElse { message("无法读取该设备的华为 ID：${Core.code(it)}"); "" }
+    }.getOrElse { message("Gagal membaca Huawei ID perangkat ini: ${Core.code(it)}"); "" }
     private fun restoreHuaweiId(address: String?) {
         val id = savedHuaweiId(address)
         savedEditorId = id
@@ -437,7 +437,7 @@ class WatchViewModel(application: Application) : AndroidViewModel(application), 
         runCatching { successfulHistory(runtime, savedWatches, s) ?: savedWatches.devices() }.onSuccess { history ->
             mutable.update { it.copy(savedDevices = history) }
             updateLogDeviceContext()
-        }.onFailure { message("设备记录保存失败：${Core.code(it)}") }
+        }.onFailure { message("Gagal menyimpan riwayat perangkat: ${Core.code(it)}") }
     }
 
     /** 日志顶部优先使用当前连接，离线时使用主页保存的上次设备信息。 */
@@ -453,9 +453,9 @@ class WatchViewModel(application: Application) : AndroidViewModel(application), 
         val model = if (active) state.deviceModel?.takeIf { it.isNotBlank() } ?: saved?.model
             else saved?.model ?: state.deviceModel
         runtime.logs.lastDeviceContext(
-            name ?: "未知",
-            model ?: "未知",
-            state.firmware.takeIf { it.isNotBlank() } ?: "未知",
+            name ?: "Tidak diketahui",
+            model ?: "Tidak diketahui",
+            state.firmware.takeIf { it.isNotBlank() } ?: "Tidak diketahui",
             state.appVersion,
         )
     }
@@ -476,20 +476,20 @@ class WatchViewModel(application: Application) : AndroidViewModel(application), 
         if(!startupConnectionOpportunity.take(introductionPending = false, eligible = eligible)) return null
         val device = mutable.value.savedDevices.firstOrNull { !removalBlocks(it.address) }?.nearby() ?: return null
         selectDevice(device)
-        if(!mutable.value.accountConfigured) { message("上次设备的华为 ID 无法读取，请重新输入后连接"); return null }
+        if(!mutable.value.accountConfigured) { message("Huawei ID perangkat terakhir tidak dapat dibaca, masukkan ulang lalu hubungkan"); return null }
         return device
     }
     private fun message(text: String) {
         if(closed) return
-        runtime.logs.record("界面提示", text)
+        runtime.logs.record("Pesan UI", text)
         mutable.update { it.copy(statusMessage = text, noticeSerial = it.noticeSerial + 1L, noticeMessage = text) }
     }
     override fun setTheme(mode: ThemeMode) { prefs.edit().putString("theme", mode.name).apply(); mutable.update { it.copy(theme = mode) } }
     override fun selectDevice(device: NearbyWatch) {
         if(closed || mutable.value.introductionPending || removalWorking() || startingOperation != null || deletionPreparation != null || replacementActive()) return
-        val address = SavedWatchStore.canonicalAddress(device.address) ?: run { message("设备地址无效"); return }
-        val generation = runCatching { runtime.secure.removals().generation(address) }.getOrElse { message("无法核实设备资料状态：${Core.code(it)}"); return }
-        if(generation > 0L && knownUnpairDevice(address) == null) { message("此设备记录已清除，请重新搜索后选择设备"); return }
+        val address = SavedWatchStore.canonicalAddress(device.address) ?: run { message("Alamat perangkat tidak valid"); return }
+        val generation = runCatching { runtime.secure.removals().generation(address) }.getOrElse { message("Gagal memverifikasi status data perangkat: ${Core.code(it)}"); return }
+        if(generation > 0L && knownUnpairDevice(address) == null) { message("Riwayat perangkat ini telah dihapus, pindai ulang lalu pilih perangkat"); return }
         if(mutable.value.selectedDeviceAddress != address && mutable.value.prompt != null) invalidatePrompt()
         mutable.update { it.copy(selectedDeviceAddress = address, watchName = device.name, connectionFormRevision = it.connectionFormRevision + 1L) }
         updateLogDeviceContext()
@@ -503,17 +503,17 @@ class WatchViewModel(application: Application) : AndroidViewModel(application), 
     }
     override fun saveHuaweiId() {
         if(closed || removalWorking() || removalBlocks(mutable.value.selectedDeviceAddress) || mutable.value.connecting || preparing || startingOperation != null || deletionPreparation != null || replacementActive() || runtime.watchfaces.busy() || mutable.value.prompt != null || mutable.value.needsPin) return
-        val address = mutable.value.selectedDeviceAddress ?: run { message("请先选择一台手表"); return }
+        val address = mutable.value.selectedDeviceAddress ?: run { message("Pilih satu jam tangan terlebih dahulu"); return }
         val id = mutable.value.huaweiIdInput.trim()
         if(id.isEmpty() || id.toByteArray(Charsets.UTF_8).size > 128 || id.any(Char::isISOControl) || (id.all(Char::isDigit) && id.length > 19)) {
-            message("请输入有效的华为 ID"); return
+            message("Masukkan Huawei ID yang valid"); return
         }
         runCatching { runtime.secure.saveHuaweiId(address, id) }.onSuccess {
             savedEditorId = id
             mutable.update { it.copy(huaweiIdInput = id, huaweiIdDirty = false, accountConfigured = true,
                 connectionFormRevision = it.connectionFormRevision + 1L) }
-            message(if(mutable.value.connected) "华为 ID 已保存，下次连接时生效" else "华为 ID 已保存")
-        }.onFailure { message("华为 ID 保存失败：${Core.code(it)}") }
+            message(if(mutable.value.connected) "Huawei ID disimpan, berlaku pada koneksi berikutnya" else "Huawei ID disimpan")
+        }.onFailure { message("Gagal menyimpan Huawei ID: ${Core.code(it)}") }
     }
     // 该边界不切换设备或读取全局编辑草稿。持久 pending 只阻断目标 MAC，短工作仍全局互斥。
     private fun canAccessDeviceHuaweiId(address: String, epoch: Long): Boolean {
@@ -530,7 +530,7 @@ class WatchViewModel(application: Application) : AndroidViewModel(application), 
     private fun deviceHuaweiIdSnapshotCurrent(address: String, epoch: Long, snapshot: AppRuntime.Snapshot): Boolean =
         canAccessDeviceHuaweiId(address, epoch) && snapshot.epoch == epoch && !snapshot.connecting && !snapshot.active && !snapshot.needsPin
     override fun readHuaweiIdForDevice(device: NearbyWatch): String? {
-        val address = SavedWatchStore.canonicalAddress(device.address) ?: run { message("设备地址无效"); return null }
+        val address = SavedWatchStore.canonicalAddress(device.address) ?: run { message("Alamat perangkat tidak valid"); return null }
         val snapshot = runtime.snapshot()
         val epoch = snapshot.epoch
         if(!deviceHuaweiIdSnapshotCurrent(address, epoch, snapshot)) return null
@@ -543,16 +543,16 @@ class WatchViewModel(application: Application) : AndroidViewModel(application), 
                 runtime.secure.huaweiId(address)
             } ?: return@runCatching null
             if(deviceHuaweiIdSnapshotCurrent(address, epoch, runtime.snapshot()) && journal.usable(address, generation)) id else null
-        }.getOrElse { message("无法读取该设备的华为 ID：${Core.code(it)}"); null }
+        }.getOrElse { message("Gagal membaca Huawei ID perangkat ini: ${Core.code(it)}"); null }
     }
     override fun saveHuaweiIdForDevice(device: NearbyWatch, value: String): Boolean {
-        val address = SavedWatchStore.canonicalAddress(device.address) ?: run { message("设备地址无效"); return false }
+        val address = SavedWatchStore.canonicalAddress(device.address) ?: run { message("Alamat perangkat tidak valid"); return false }
         val snapshot = runtime.snapshot()
         val epoch = snapshot.epoch
         if(!deviceHuaweiIdSnapshotCurrent(address, epoch, snapshot)) return false
         val id = value.trim()
         if(id.isEmpty() || id.toByteArray(Charsets.UTF_8).size > 128 || id.any(Char::isISOControl) || (id.all(Char::isDigit) && id.length > 19)) {
-            message("请输入有效的华为 ID"); return false
+            message("Masukkan Huawei ID yang valid"); return false
         }
         return runCatching {
             val journal = runtime.secure.removals()
@@ -572,14 +572,14 @@ class WatchViewModel(application: Application) : AndroidViewModel(application), 
                     else current
                 }
             }
-            message(if(mutable.value.connected && runtime.connection.address().equals(address, true)) "华为 ID 已保存，下次连接时生效" else "华为 ID 已保存")
+            message(if(mutable.value.connected && runtime.connection.address().equals(address, true)) "Huawei ID disimpan, berlaku pada koneksi berikutnya" else "Huawei ID disimpan")
             true
-        }.getOrElse { message("华为 ID 保存失败：${Core.code(it)}"); false }
+        }.getOrElse { message("Gagal menyimpan Huawei ID: ${Core.code(it)}"); false }
     }
     override fun setAutoConnect(enabled: Boolean) {
         if(closed) return
         runCatching { savedWatches.setAutoConnect(enabled) }.onSuccess { mutable.update { it.copy(autoConnect = enabled) } }
-            .onFailure { message("自动连接设置保存失败：${Core.code(it)}") }
+            .onFailure { message("Gagal menyimpan pengaturan sambung otomatis: ${Core.code(it)}") }
     }
     override fun introductionInteractionIsCurrent(): Boolean {
         if(closed || !UiPolicy.showIntroduction(mutable.value) || removalWorking() ||
@@ -590,7 +590,7 @@ class WatchViewModel(application: Application) : AndroidViewModel(application), 
     }
     override fun acknowledgeIntroduction(): Boolean {
         if(!introductionInteractionIsCurrent()) return false
-        if(!introductionRead.acknowledge()) { message("说明已读状态保存失败，请重试"); return false }
+        if(!introductionRead.acknowledge()) { message("Gagal menyimpan status panduan sudah dibaca, silakan coba lagi"); return false }
         if(closed) return false
         mutable.update { it.copy(introductionPending = false) }
         return true
@@ -598,7 +598,7 @@ class WatchViewModel(application: Application) : AndroidViewModel(application), 
     override fun setAutoCheckUpdate(enabled: Boolean) {
         if(closed) return
         if(prefs.edit().putBoolean("auto_check_update", enabled).commit()) mutable.update { it.copy(autoCheckUpdate = enabled) }
-        else message("自动检查更新设置保存失败")
+        else message("Gagal menyimpan pengaturan periksa pembaruan otomatis")
     }
     fun checkUpdatesAtStartup() {
         if(startupUpdateTaken) return
@@ -609,7 +609,7 @@ class WatchViewModel(application: Application) : AndroidViewModel(application), 
     override fun dismissUpdate() { if(!closed) mutable.update { it.copy(pendingUpdate = null) } }
     private fun checkUpdatesOwned(automatic: Boolean) {
         if(closed || mutable.value.checkingUpdate) return
-        mutable.update { it.copy(checkingUpdate = true, updateMessage = "正在检查更新") }
+        mutable.update { it.copy(checkingUpdate = true, updateMessage = "Memeriksa pembaruan") }
         try { updateIo.execute {
             val result = UpdateChecker.fetchLatest()
             main.post {
@@ -617,11 +617,11 @@ class WatchViewModel(application: Application) : AndroidViewModel(application), 
                 val current = mutable.value
                 val found = (result as? UpdateResult.Available)?.info?.takeIf { UpdateChecker.isNewer(it.version, current.appVersion) }
                 val description = when(result) {
-                    is UpdateResult.Available -> if(found != null) "发现新版本 ${found.version}" else "已是最新版本（${current.appVersion}）"
-                    UpdateResult.NoRelease -> "项目暂未发布发行版本"
+                    is UpdateResult.Available -> if(found != null) "Versi baru ditemukan ${found.version}" else "Sudah versi terbaru (${current.appVersion})"
+                    UpdateResult.NoRelease -> "Proyek belum merilis versi publik"
                     is UpdateResult.Failure -> result.message
                 }
-                runtime.logs.record("更新检查", description)
+                runtime.logs.record("Periksa Pembaruan", description)
                 mutable.update { it.copy(checkingUpdate = false, updateMessage = description,
                     pendingUpdate = when {
                         automatic && !it.autoCheckUpdate -> it.pendingUpdate
@@ -630,18 +630,18 @@ class WatchViewModel(application: Application) : AndroidViewModel(application), 
                     }) }
             }
         } } catch(_: RejectedExecutionException) {
-            mutable.update { it.copy(checkingUpdate = false, updateMessage = "检查更新未开始，请重新打开应用后重试") }
+            mutable.update { it.copy(checkingUpdate = false, updateMessage = "Pemeriksaan pembaruan belum dimulai, buka ulang aplikasi lalu coba lagi") }
         }
     }
     override fun scan() {
         if(closed || mutable.value.introductionPending || removalWorking()) return
-        if(!scanner.hasPermissions()) { message("请授予附近设备权限；Android 11 或更早系统还需定位权限"); return }
+        if(!scanner.hasPermissions()) { message("Berikan izin perangkat di sekitar; Android 11 atau lebih lama juga memerlukan izin lokasi"); return }
         val generation = ++scanGeneration
-        mutable.update { it.copy(scanning = true, statusMessage = "搜索附近设备及已有系统配对") }
+        mutable.update { it.copy(scanning = true, statusMessage = "Memindai perangkat di sekitar dan pemasangan sistem") }
         scanner.start(object : WatchScanner.Listener {
             override fun onItems(items: MutableList<WatchScanner.Item>?) {
                 val result = items.orEmpty().map {
-                    NearbyWatch(it.address, it.name, it.bonded, it.rssi, if(it.bleOnly) "低功耗蓝牙" else "经典蓝牙",
+                    NearbyWatch(it.address, it.name, it.bonded, it.rssi, if(it.bleOnly) "Bluetooth BLE" else "Bluetooth Klasik",
                         likelyHuawei = it.likelyWatch)
                 }
                 main.post { if(!closed && scanGeneration == generation) mutable.update { it.copy(devices = result) } }
@@ -666,27 +666,27 @@ class WatchViewModel(application: Application) : AndroidViewModel(application), 
         connectOwned(device, huaweiId, runtime.connection.epoch())
     private fun connectOwned(device: NearbyWatch, huaweiId: String, expectedEpoch: Long) {
         if(closed || mutable.value.introductionPending) return
-        if(!connectionEpochIsCurrent(expectedEpoch)) { message("连接状态已变化，请重新连接所选设备"); return }
-        if(removalWorking() || preparing || startingOperation != null || deletionPreparation != null || replacementActive() || runtime.watchfaces.busy()) { message("请先结束当前操作"); return }
-        if(Build.VERSION.SDK_INT >= 31 && app.checkSelfPermission(Manifest.permission.BLUETOOTH_CONNECT) != PackageManager.PERMISSION_GRANTED) { message("请授予附近设备连接权限"); return }
-        val address = SavedWatchStore.canonicalAddress(device.address) ?: run { message("设备地址无效"); return }
-        if(removalBlocks(address)) { message("此 MAC 的解除配对尚待确认或清理，未重新连接；请重新检查"); return }
-        val generation = runCatching { runtime.secure.removals().generation(address) }.getOrElse { message("无法核实设备资料状态：${Core.code(it)}"); return }
-        if(generation > 0L && knownUnpairDevice(address) == null) { message("此设备记录已清除，请重新搜索后连接设备"); return }
+        if(!connectionEpochIsCurrent(expectedEpoch)) { message("Status koneksi telah berubah, hubungkan ulang perangkat yang dipilih"); return }
+        if(removalWorking() || preparing || startingOperation != null || deletionPreparation != null || replacementActive() || runtime.watchfaces.busy()) { message("Selesaikan operasi saat ini terlebih dahulu"); return }
+        if(Build.VERSION.SDK_INT >= 31 && app.checkSelfPermission(Manifest.permission.BLUETOOTH_CONNECT) != PackageManager.PERMISSION_GRANTED) { message("Berikan izin koneksi perangkat di sekitar"); return }
+        val address = SavedWatchStore.canonicalAddress(device.address) ?: run { message("Alamat perangkat tidak valid"); return }
+        if(removalBlocks(address)) { message("Pelepasan pemasangan MAC ini masih menunggu konfirmasi atau pembersihan, tidak dihubungkan ulang; periksa kembali"); return }
+        val generation = runCatching { runtime.secure.removals().generation(address) }.getOrElse { message("Gagal memverifikasi status data perangkat: ${Core.code(it)}"); return }
+        if(generation > 0L && knownUnpairDevice(address) == null) { message("Riwayat perangkat ini telah dihapus, pindai ulang lalu hubungkan perangkat"); return }
         val id = huaweiId.trim()
-        if(id.isNotEmpty() && (id.toByteArray(Charsets.UTF_8).size > 128 || (id.all(Char::isDigit) && id.length > 19))) { message("华为 ID 长度不支持"); return }
+        if(id.isNotEmpty() && (id.toByteArray(Charsets.UTF_8).size > 128 || (id.all(Char::isDigit) && id.length > 19))) { message("Panjang Huawei ID tidak didukung"); return }
         if(mutable.value.selectedDeviceAddress != address) selectDevice(device)
         if(id.isEmpty()) {
             // 明确的空输入代表当前设备已加密保存的华为 ID，
             // 不代表界面草稿或另一设备的最近使用值。
             restoreHuaweiId(address)
-            if(!mutable.value.accountConfigured) { message("此手表尚无保存的华为 ID，请输入后连接"); return }
+            if(!mutable.value.accountConfigured) { message("Jam tangan ini belum memiliki Huawei ID tersimpan, masukkan terlebih dahulu lalu hubungkan"); return }
         } else setHuaweiId(id)
         val requested = device.copy(address = address)
         val revision = mutable.value.connectionFormRevision
         val action = {
-            if(closed || mutable.value.introductionPending || expectedEpoch != runtime.connection.epoch() || revision != mutable.value.connectionFormRevision || !runtime.secure.removals().usable(address, generation)) message("连接状态已变化，请重新连接所选设备")
-            else if(removalWorking() || removalBlocks(address) || preparing || startingOperation != null || deletionPreparation != null || replacementActive() || runtime.watchfaces.busy()) message("当前操作尚未结束，未切换连接")
+            if(closed || mutable.value.introductionPending || expectedEpoch != runtime.connection.epoch() || revision != mutable.value.connectionFormRevision || !runtime.secure.removals().usable(address, generation)) message("Status koneksi telah berubah, hubungkan ulang perangkat yang dipilih")
+            else if(removalWorking() || removalBlocks(address) || preparing || startingOperation != null || deletionPreparation != null || replacementActive() || runtime.watchfaces.busy()) message("Operasi saat ini belum selesai, koneksi tidak dialihkan")
             else {
                 stopScan(); invalidatePrompt()
                 try {
@@ -696,22 +696,22 @@ class WatchViewModel(application: Application) : AndroidViewModel(application), 
                         connectionFormRevision = it.connectionFormRevision + 1L, connecting = true, statusMessage = "") }
                     // 连接层加密保存明确输入的 ID，复用当前设备认证密钥，
                     // 不重置系统配对。
-                    runtime.connection.connectIfEpoch(expectedEpoch, address, requested.transport == "低功耗蓝牙", id)
+                    runtime.connection.connectIfEpoch(expectedEpoch, address, requested.transport == "Bluetooth BLE", id)
                 } catch(e: Exception) {
                     queuedConnectEpoch = null
                     val code = if(e is SecurityException) "BLUETOOTH_PERMISSION_REQUIRED" else Core.code(e)
                     mutable.update { it.copy(connecting = runtime.snapshot().connecting) }
-                    message("连接未开始：$code")
+                    message("Koneksi belum dimulai: $code")
                 }
             }
         }
-        if(id.isNotEmpty() && (!id.all(Char::isDigit) || id.length == 11)) prompt("account-warning", "确认华为 ID", "这可能不是华为 ID。请核对与运动健康使用的 ID 是否一致，是否继续使用？", false, "确认使用", action)
+        if(id.isNotEmpty() && (!id.all(Char::isDigit) || id.length == 11)) prompt("account-warning", "Konfirmasi Huawei ID", "Ini mungkin bukan Huawei ID. Pastikan sama dengan ID yang digunakan di Huawei Health. Tetap gunakan?", false, "Gunakan", action)
         else action()
     }
     override fun disconnect() {
         if(closed) return
-        if(replacementActive()) { message("请等待当前操作完成"); return }
-        invalidatePrompt(); mutable.update { it.copy(connectionFormRevision = it.connectionFormRevision + 1L) }; runtime.connection.disconnect(); message("已请求断开连接")
+        if(replacementActive()) { message("Tunggu hingga operasi saat ini selesai"); return }
+        invalidatePrompt(); mutable.update { it.copy(connectionFormRevision = it.connectionFormRevision + 1L) }; runtime.connection.disconnect(); message("Permintaan pemutusan koneksi dikirim")
     }
     private fun knownUnpairDevice(address: String): NearbyWatch? =
         mutable.value.devices.firstOrNull { it.address.equals(address, true) }
@@ -719,17 +719,17 @@ class WatchViewModel(application: Application) : AndroidViewModel(application), 
             ?: sessionDevice?.takeIf { it.address.equals(address, true) && runtime.connection.address().equals(address, true) }
     override fun requestUnpair(device: NearbyWatch) {
         if(closed) return
-        if(runtime.unpair.snapshot().pending) { message("已有一台设备等待解除配对核实，请先重新检查该设备"); return }
-        if(preparing || startingOperation != null || deletionPreparation != null || replacementActive() || runtime.watchfaces.busy() || mutable.value.operation.active) { message("请先结束当前表盘操作，未开始解除配对"); return }
+        if(runtime.unpair.snapshot().pending) { message("Sudah ada perangkat yang menunggu verifikasi lepas pemasangan, periksa perangkat tersebut terlebih dahulu"); return }
+        if(preparing || startingOperation != null || deletionPreparation != null || replacementActive() || runtime.watchfaces.busy() || mutable.value.operation.active) { message("Selesaikan operasi tampilan jam saat ini terlebih dahulu, lepas pemasangan belum dimulai"); return }
         if(pending != null) return
-        val address = SavedWatchStore.canonicalAddress(device.address) ?: run { message("设备地址无效，未开始解除配对"); return }
-        val target = knownUnpairDevice(address) ?: run { message("请从当前已选择、发现或历史记录中的真实设备发起解除配对"); return }
+        val address = SavedWatchStore.canonicalAddress(device.address) ?: run { message("Alamat perangkat tidak valid, lepas pemasangan belum dimulai"); return }
+        val target = knownUnpairDevice(address) ?: run { message("Mulai lepas pemasangan dari perangkat asli yang dipilih, ditemukan, atau di riwayat"); return }
         val epoch = runtime.connection.epoch()
-        val generation = runCatching { runtime.secure.removals().generation(address) }.getOrElse { message("无法核实待解除配对设备：${Core.code(it)}"); return }
+        val generation = runCatching { runtime.secure.removals().generation(address) }.getOrElse { message("Gagal memverifikasi perangkat yang akan dilepas: ${Core.code(it)}"); return }
         val token = tokens.incrementAndGet()
-        prompt("unpair", "解除配对？",
-            "${target.name}\nMAC：$address\n\n解除系统配对，并清除此设备在腕镜中的记录、华为 ID 和认证资料。手表表盘不受影响。",
-            true, "解除配对", {
+        prompt("unpair", "Lepas Pemasangan?",
+            "${target.name}\nMAC: $address\n\nMelepas pemasangan sistem serta menghapus riwayat, Huawei ID, dan data autentikasi perangkat ini di WristMirror. Tampilan jam di jam tangan tidak terpengaruh.",
+            true, "Lepas Pemasangan", {
                 if(closed || epoch != runtime.connection.epoch() || knownUnpairDevice(address) == null || !runtime.secure.removals().usable(address, generation)) throw Core.Fault("UNPAIR_TARGET_CHANGED")
                 if(preparing || startingOperation != null || deletionPreparation != null || replacementActive() || runtime.watchfaces.busy() || mutable.value.operation.active) throw Core.Fault("WATCHFACE_OPERATION_BUSY")
                 runtime.logs.record("UNPAIR_UI_CONFIRM", "target_known=true token_consumed=true no_watchface_command=true")
@@ -744,34 +744,34 @@ class WatchViewModel(application: Application) : AndroidViewModel(application), 
     override fun rebindNow() {
         if(closed) return
         if(mutable.value.connected || mutable.value.connecting || runtime.connection.ready()) {
-            message("请先断开或取消连接，再重新协议绑定"); return
+            message("Putuskan atau batalkan koneksi terlebih dahulu sebelum mengikat ulang protokol"); return
         }
         if(mutable.value.introductionPending || removalWorking() || preparing || startingOperation != null ||
             deletionPreparation != null || replacementActive() || runtime.watchfaces.busy() || mutable.value.operation.active) {
-            message("请先结束当前操作"); return
+            message("Selesaikan operasi saat ini terlebih dahulu"); return
         }
         if(Build.VERSION.SDK_INT >= 31 && app.checkSelfPermission(Manifest.permission.BLUETOOTH_CONNECT) != PackageManager.PERMISSION_GRANTED) {
-            message("请授予附近设备连接权限"); return
+            message("Berikan izin koneksi perangkat di sekitar"); return
         }
         val address = SavedWatchStore.canonicalAddress(mutable.value.selectedDeviceAddress ?: runtime.connection.address())
-            ?: run { message("请先选择设备，再重新协议绑定"); return }
-        if(removalBlocks(address)) { message("此设备的解除配对尚待确认或清理，未重新绑定"); return }
+            ?: run { message("Pilih perangkat terlebih dahulu sebelum mengikat ulang protokol"); return }
+        if(removalBlocks(address)) { message("Pelepasan pemasangan perangkat ini masih menunggu konfirmasi atau pembersihan, tidak diikat ulang"); return }
         val generation = runCatching { runtime.secure.removals().generation(address) }.getOrElse {
-            message("无法核实设备资料状态：${Core.code(it)}"); return
+            message("Gagal memverifikasi status data perangkat: ${Core.code(it)}"); return
         }
-        if(generation > 0L && knownUnpairDevice(address) == null) { message("此设备记录已清除，请重新搜索后连接设备"); return }
+        if(generation > 0L && knownUnpairDevice(address) == null) { message("Riwayat perangkat ini telah dihapus, pindai ulang lalu hubungkan perangkat"); return }
         val transport = mutable.value.savedDevices.firstOrNull { it.address.equals(address, ignoreCase = true) }?.transport
             ?: mutable.value.devices.firstOrNull { it.address.equals(address, ignoreCase = true) }?.transport
-        val bleOnly = transport == "低功耗蓝牙"
-        prompt("rebind_now", "重新协议绑定？",
-            "会清除本应用为该手表保存的协议密钥，并立即重新进行协议配对。手表切换省电/全能模式后通常需要这一步。\n重新绑定可能改变手表与其他应用的连接关系，是否继续？",
-            true, "重新绑定", {
+        val bleOnly = transport == "Bluetooth BLE"
+        prompt("rebind_now", "Ikat Ulang Protokol?",
+            "Tindakan ini akan menghapus kunci protokol yang disimpan aplikasi ini untuk jam tangan tersebut, lalu segera melakukan pemasangan protokol ulang. Biasanya diperlukan setelah jam tangan beralih mode hemat daya/standar.\nMengikat ulang dapat mengubah hubungan koneksi jam tangan dengan aplikasi lain. Lanjutkan?",
+            true, "Ikat Ulang", {
                 if(closed || removalWorking() || removalBlocks(address) || !runtime.secure.removals().usable(address, generation))
                     throw Core.Fault("REBIND_TARGET_CHANGED")
                 stopScan(); invalidatePrompt()
                 try {
                     ContextCompat.startForegroundService(app, Intent(app, ConnectionService::class.java))
-                    sessionDevice = NearbyWatch(address, mutable.value.watchName.ifBlank { "未知名称设备" }, false)
+                    sessionDevice = NearbyWatch(address, mutable.value.watchName.ifBlank { "Perangkat Tanpa Nama" }, false)
                     mutable.update { it.copy(selectedDeviceAddress = address, connectionFormRevision = it.connectionFormRevision + 1L,
                         connecting = true, statusMessage = "") }
                     runtime.logs.record("REBIND_UI_CONFIRM", "target_known=true transport=${if(bleOnly) "gatt" else "rfcomm_secure"} no_auto_retry=true")
@@ -779,7 +779,7 @@ class WatchViewModel(application: Application) : AndroidViewModel(application), 
                 } catch(e: Exception) {
                     val code = if(e is SecurityException) "BLUETOOTH_PERMISSION_REQUIRED" else Core.code(e)
                     mutable.update { it.copy(connecting = runtime.snapshot().connecting) }
-                    message("重新绑定未开始：$code")
+                    message("Ikat ulang belum dimulai: $code")
                 }
             }, {})
     }
@@ -796,41 +796,41 @@ class WatchViewModel(application: Application) : AndroidViewModel(application), 
     override fun refreshFaces() {
         if(!closed && !removalWorking() && !removalBlocks(runtime.connection.address()) && !preparing && startingOperation == null && deletionPreparation == null && !replacementActive()) {
             mutable.update { it.copy(statusMessage = "") }
-            runtime.logs.record("列表刷新", "请求读取手表表盘列表")
+            runtime.logs.record("Segarkan Daftar", "Meminta pembacaan daftar tampilan jam")
             runtime.watchfaces.refresh(mutable.value.connectionEpoch)
         }
     }
     @Deprecated("Global face selection is disabled; use the row-scoped action overloads")
     override fun selectFace(id: String) {}
     private fun replacementError(code: String): String = when(code) {
-        "REPLACEMENT_BASELINE_VERSION_REQUIRED" -> "手表未提供原版本，暂不能替换。刷新后若读到实际版本，可再操作。"
-        "FRESH_DEVICE_LIST_REQUIRED" -> "列表已过期或仍在查询，尚未发送替换指令。请刷新列表后重新选择 HWT。"
-        "SELECTED_FACE_CHANGED", "SELECTED_ID_NOT_UNIQUE", "VERSION_CHANGED" -> "所选表盘或版本已变化，尚未发送替换指令。请刷新并重新选择。"
-        "SELECTED_CONNECTION_CHANGED" -> "连接已变化，尚未发送替换指令。请在当前手表重新选择。"
-        "PAYLOAD_SNAPSHOT_UNAVAILABLE" -> "本地文件副本已失效，尚未发送替换指令。请重新选择 HWT。"
-        "SOURCE_SELECTION_CHANGED" -> "HWT 文件已变化，请重新点击替换。"
-        else -> "替换未开始，尚未发送指令：$code"
+        "REPLACEMENT_BASELINE_VERSION_REQUIRED" -> "Jam tangan tidak menyediakan versi asli, sementara tidak dapat diganti. Jika versi terbaca setelah disegarkan, silakan coba lagi."
+        "FRESH_DEVICE_LIST_REQUIRED" -> "Daftar sudah kedaluwarsa atau masih diperiksa, perintah penggantian belum dikirim. Segarkan daftar lalu pilih ulang HWT."
+        "SELECTED_FACE_CHANGED", "SELECTED_ID_NOT_UNIQUE", "VERSION_CHANGED" -> "Tampilan jam atau versi yang dipilih telah berubah, perintah penggantian belum dikirim. Segarkan lalu pilih ulang."
+        "SELECTED_CONNECTION_CHANGED" -> "Koneksi telah berubah, perintah penggantian belum dikirim. Pilih ulang pada jam tangan saat ini."
+        "PAYLOAD_SNAPSHOT_UNAVAILABLE" -> "Salinan file lokal sudah tidak berlaku, perintah penggantian belum dikirim. Pilih ulang HWT."
+        "SOURCE_SELECTION_CHANGED" -> "File HWT telah berubah, ketuk ganti lagi."
+        else -> "Penggantian belum dimulai, perintah belum dikirim: $code"
     }
     private fun deletionError(code: String): String = when(code) {
-        "FRESH_DEVICE_LIST_REQUIRED" -> "列表已过期或仍在查询，尚未发送删除指令。请刷新列表后重新确认。"
-        "SELECTED_FACE_CHANGED", "SELECTED_ID_NOT_UNIQUE", "DELETE_PREPARATION_CHANGED" -> "所选表盘或原版本已变化，尚未发送删除指令。请刷新并重新选择。"
-        "SELECTED_CONNECTION_CHANGED" -> "连接已变化，尚未发送删除指令。请在当前手表重新选择。"
-        else -> "删除未开始，尚未发送指令：$code"
+        "FRESH_DEVICE_LIST_REQUIRED" -> "Daftar sudah kedaluwarsa atau masih diperiksa, perintah penghapusan belum dikirim. Segarkan daftar lalu konfirmasi ulang."
+        "SELECTED_FACE_CHANGED", "SELECTED_ID_NOT_UNIQUE", "DELETE_PREPARATION_CHANGED" -> "Tampilan jam atau versi asli yang dipilih telah berubah, perintah penghapusan belum dikirim. Segarkan lalu pilih ulang."
+        "SELECTED_CONNECTION_CHANGED" -> "Koneksi telah berubah, perintah penghapusan belum dikirim. Pilih ulang pada jam tangan saat ini."
+        else -> "Penghapusan belum dimulai, perintah belum dikirim: $code"
     }
     private fun activationError(code: String): String = when(code) {
-        "FRESH_DEVICE_LIST_REQUIRED" -> "列表已过期或仍在查询，请刷新后重新启用"
-        "SELECTED_FACE_CHANGED", "SELECTED_ID_NOT_UNIQUE" -> "该表盘或原版本已变化，请刷新后从对应卡片重试"
-        "SELECTED_CONNECTION_CHANGED" -> "连接已变化，请在当前手表的对应卡片重试"
-        "SELECT_EXISTING_ACTIVATABLE_FACE" -> "该表盘的资源或类型未确认，不能启用"
-        else -> "启用未开始：$code"
+        "FRESH_DEVICE_LIST_REQUIRED" -> "Daftar sudah kedaluwarsa atau masih diperiksa, segarkan lalu aktifkan ulang"
+        "SELECTED_FACE_CHANGED", "SELECTED_ID_NOT_UNIQUE" -> "Tampilan jam atau versi asli telah berubah, segarkan lalu coba lagi dari kartu terkait"
+        "SELECTED_CONNECTION_CHANGED" -> "Koneksi telah berubah, coba lagi pada kartu terkait di jam tangan saat ini"
+        "SELECT_EXISTING_ACTIVATABLE_FACE" -> "Resource atau tipe tampilan jam ini belum terkonfirmasi, tidak dapat diaktifkan"
+        else -> "Pengaktifan belum dimulai: $code"
     }
     private fun watchfaceListError(code: String): String? = when(code) {
-        "WIRE_FACE_LIST_NO_USABLE_ROWS", "WIRE_FACE_LIST_ENTRY_UNSUPPORTED", "WIRE_FACE_LIST_ROOT_MISSING" -> "手表未返回可识别的表盘列表；这不表示列表为空。请重新连接后刷新。"
-        "WIRE_FACE_LIST_OVERLONG_TEXT" -> "手表返回的表盘编号或版本过长。已识别的条目仅供查看；请在手表上核对表盘，再刷新列表。"
-        "WIRE_CLASSIC_LIST_INCOMPLETE", "WIRE_FACE_LIST_INCOMPLETE_READ_ONLY" -> "手表返回的表盘列表不完整。仅显示已识别的条目，请刷新后再操作。"
-        "LIST_QUERY_TIMEOUT_RECONNECT" -> "未收到表盘列表回复。这不表示列表为空，请重新连接后刷新。"
-        "DEVICE_LIST_ERROR" -> "手表未返回有效列表，请重新刷新"
-        "WIRE_FACE_LIST_INCOMPLETE" -> "手表列表有条目缺少版本等必需字段；该条目不会作为操作目标，其他表盘照常可用"
+        "WIRE_FACE_LIST_NO_USABLE_ROWS", "WIRE_FACE_LIST_ENTRY_UNSUPPORTED", "WIRE_FACE_LIST_ROOT_MISSING" -> "Jam tangan tidak mengembalikan daftar tampilan jam yang dikenali; ini bukan berarti daftar kosong. Hubungkan ulang lalu segarkan."
+        "WIRE_FACE_LIST_OVERLONG_TEXT" -> "ID atau versi tampilan jam dari jam tangan terlalu panjang. Entri yang dikenali hanya untuk dilihat; periksa di jam tangan lalu segarkan daftar."
+        "WIRE_CLASSIC_LIST_INCOMPLETE", "WIRE_FACE_LIST_INCOMPLETE_READ_ONLY" -> "Daftar tampilan jam dari jam tangan tidak lengkap. Hanya entri yang dikenali yang ditampilkan, segarkan sebelum melanjutkan."
+        "LIST_QUERY_TIMEOUT_RECONNECT" -> "Tidak menerima balasan daftar tampilan jam. Ini bukan berarti daftar kosong, hubungkan ulang lalu segarkan."
+        "DEVICE_LIST_ERROR" -> "Jam tangan tidak mengembalikan daftar yang valid, silakan segarkan ulang"
+        "WIRE_FACE_LIST_INCOMPLETE" -> "Ada entri pada daftar jam tangan yang kekurangan field wajib seperti versi; entri tersebut tidak akan dijadikan target operasi, tampilan jam lain tetap dapat digunakan"
         else -> null
     }
     private fun runtimeError(kind: String, stage: String, code: String): String {
@@ -841,11 +841,11 @@ class WatchViewModel(application: Application) : AndroidViewModel(application), 
         // 设备在文件登记阶段已明确拒绝数量/空间时，提示与进度条正文保持一致。
         OperationFailureText.forReason(code)?.let { return it }
         return when(code) {
-            "WATCHFACE_OPERATION_BUSY", "WAIT_FOR_CURRENT_OPERATION_OR_QUERY" -> "请等待当前操作或查询完成"
-            "CONNECT_AND_AUTHENTICATE_FIRST" -> "请先连接手表后重试"
-            "RECONNECT_AFTER_UNCERTAIN_FILE_RESULT" -> "上次操作尚未可靠收尾，请重新连接后刷新"
-            "DELETE_PREPARATION_CHANGED" -> "所选表盘已变化，请刷新列表后重新选择"
-            else -> "操作未完成：$code"
+            "WATCHFACE_OPERATION_BUSY", "WAIT_FOR_CURRENT_OPERATION_OR_QUERY" -> "Tunggu hingga operasi atau pemeriksaan saat ini selesai"
+            "CONNECT_AND_AUTHENTICATE_FIRST" -> "Hubungkan jam tangan terlebih dahulu lalu coba lagi"
+            "RECONNECT_AFTER_UNCERTAIN_FILE_RESULT" -> "Operasi sebelumnya belum selesai dengan andal, hubungkan ulang lalu segarkan"
+            "DELETE_PREPARATION_CHANGED" -> "Tampilan jam yang dipilih telah berubah, segarkan daftar lalu pilih ulang"
+            else -> "Operasi belum selesai: $code"
         }
     }
     private fun replacementUiRejected(code: String, identity: WatchfaceManager.ReplacementIdentity? = null) {
@@ -943,15 +943,15 @@ class WatchViewModel(application: Application) : AndroidViewModel(application), 
     fun cancelHwtPickFromPlatform(expectedToken: Long) { if(hwtPickIsCurrent(expectedToken)) cancelHwtPick() }
     override fun importHwt(uri: Uri) = importHwt(uri, null)
     private fun importHwt(uri: Uri, onHwtAccepted: (() -> Unit)?) {
-        if(closed || filePickToken == null) { if(!closed) message("文件选择已失效，请重新选择 HWT"); return }
+        if(closed || filePickToken == null) { if(!closed) message("Pemilihan file sudah kedaluwarsa, pilih ulang HWT"); return }
         filePickToken = null
         preparing = true
-        mutable.update { it.copy(pickingHwt = false, operation = OperationInfo("source", "PREPARING", "读取并冻结本地 HWT", null, true)) }
+        mutable.update { it.copy(pickingHwt = false, operation = OperationInfo("source", "PREPARING", "Membaca dan membekukan HWT lokal", null, true)) }
         runtime.logs.record("SOURCE_READ_STARTED", "no_command_sent=true")
         try { io.execute {
             var loaded: HwtSource? = null
             try {
-                val filename = runCatching { app.contentResolver.query(uri, arrayOf(OpenableColumns.DISPLAY_NAME), null, null, null)?.use { if(it.moveToFirst()) it.getString(0) else null } }.getOrNull() ?: "本地 HWT"
+                val filename = runCatching { app.contentResolver.query(uri, arrayOf(OpenableColumns.DISPLAY_NAME), null, null, null)?.use { if(it.moveToFirst()) it.getString(0) else null } }.getOrNull() ?: "HWT Lokal"
                 app.contentResolver.openInputStream(uri).use { input -> if(input == null) throw Core.Fault("HWT_INPUT_UNAVAILABLE"); loaded = HwtSource.load(input, app.filesDir) }
                 val imported = loaded!!
                 val kinds = PayloadKinds.available(imported)
@@ -988,9 +988,9 @@ class WatchViewModel(application: Application) : AndroidViewModel(application), 
                     mutable.update { it.copy(source=view, operation=OperationInfo()) }
                     apply(runtime.snapshot())
                     message(when {
-                        payload != null -> "HWT 已就绪：${PayloadKinds.displayFormat(view.detectedPayloadKinds)}"
-                        preparedKinds.isNotEmpty() -> "默认载荷未就绪，请在文件详情手动选择已准备的直装类型"
-                        else -> "该 HWT 未找到可传输的表盘内容，请查看文件结构诊断"
+                        payload != null -> "HWT siap: ${PayloadKinds.displayFormat(view.detectedPayloadKinds)}"
+                        preparedKinds.isNotEmpty() -> "Payload default belum siap, pilih tipe pasang langsung yang tersedia di detail file"
+                        else -> "Tidak ditemukan konten tampilan jam yang dapat ditransfer pada HWT ini, periksa diagnostik struktur file"
                     })
                 }
             } catch(e: Exception) {
@@ -999,12 +999,12 @@ class WatchViewModel(application: Application) : AndroidViewModel(application), 
                 runtime.logs.record("SOURCE_ERROR", "code=$code no_command_sent=true")
                 main.post {
                     preparing = false
-                    if(!closed) { mutable.update { it.copy(operation = OperationInfo()) }; apply(runtime.snapshot()); message("HWT 读取失败：$code") }
+                    if(!closed) { mutable.update { it.copy(operation = OperationInfo()) }; apply(runtime.snapshot()); message("Gagal membaca HWT: $code") }
                 }
             }
         } } catch(_: RejectedExecutionException) {
             preparing = false
-            if(!closed) { mutable.update { it.copy(operation = OperationInfo()) }; apply(runtime.snapshot()); message("文件读取未开始，请重新选择 HWT") }
+            if(!closed) { mutable.update { it.copy(operation = OperationInfo()) }; apply(runtime.snapshot()); message("Pembacaan file belum dimulai, pilih ulang HWT") }
         }
     }
     private fun selectedPayload(): HwtSource.Snapshot? =
@@ -1031,8 +1031,8 @@ class WatchViewModel(application: Application) : AndroidViewModel(application), 
         if(closed || removalWorking() || removalBlocks(runtime.connection.address()) || preparing || filePickToken != null ||
             startingOperation != null || deletionPreparation != null || replacementActive() || runtime.watchfaces.busy() ||
             pending != null || ui.prompt != null || ui.needsPin || !UiPolicy.canOperateFaces(ui)) return
-        val imported = source ?: run { message("请先选择 HWT 文件"); return }
-        val payload = selectedPayload() ?: run { message("该 HWT 未找到可传输的表盘内容"); return }
+        val imported = source ?: run { message("Pilih file HWT terlebih dahulu"); return }
+        val payload = selectedPayload() ?: run { message("Tidak ditemukan konten tampilan jam yang dapat ditransfer pada HWT ini"); return }
         val payloadKind = PayloadKinds.kind(payload.mode)
         val snapshot = runtime.snapshot()
         val epoch = snapshot.epoch
@@ -1061,7 +1061,7 @@ class WatchViewModel(application: Application) : AndroidViewModel(application), 
             val id = DirectInstallTargetPolicy.allocate(occupied) { random.nextInt(DirectInstallTargetPolicy.MAX_SAFE_ID) + 1 }
                 ?: throw Core.Fault("DIRECT_INSTALL_ID_UNAVAILABLE")
             val filename = ui.source?.fileName ?: imported.title
-            prompt("direct_install", "直接安装表盘？", "$filename\n格式：${PayloadKinds.displayFormat(ui.source?.detectedPayloadKinds ?: listOf(payloadKind))}\n将传输：${PayloadKinds.detail(payloadKind)}\n传输大小：${payload.size} B\n\n请先确认目标手表是 WATCH 系列全能模式，或其他系列/模式且固件版本在 6.0.0.32 之前。", false, "安装", {
+            prompt("direct_install", "Pasang Langsung Tampilan Jam?", "$filename\nFormat: ${PayloadKinds.displayFormat(ui.source?.detectedPayloadKinds ?: listOf(payloadKind))}\nAkan ditransfer: ${PayloadKinds.detail(payloadKind)}\nUkuran transfer: ${payload.size} B\n\nPastikan jam tangan target adalah seri WATCH mode standar, atau seri/mode lain dengan versi firmware sebelum 6.0.0.32.", false, "Pasang", {
                 if(validate().any { DirectInstallTargetPolicy.sameNumericId(it, id) }) throw Core.Fault("DIRECT_INSTALL_ID_CONFLICT")
                 val request = runtime.watchfaces.newDirectInstallRequest(id, DirectInstallTargetPolicy.VERSION, epoch)
                 if(!runtime.openReplacementDialog(request, imported.title, filename)) throw Core.Fault("WATCHFACE_OPERATION_BUSY")
@@ -1079,8 +1079,8 @@ class WatchViewModel(application: Application) : AndroidViewModel(application), 
     override fun requestReplacement() {}
     override fun requestReplacement(face: FaceItem, epoch: Long) {
         if(closed || removalWorking() || removalBlocks(runtime.connection.address()) || preparing || filePickToken != null || startingOperation != null || deletionPreparation != null || replacementActive() || runtime.watchfaces.busy() || pending != null || mutable.value.prompt != null || mutable.value.needsPin) return
-        val imported = source ?: run { message("请先选择 HWT 文件"); return }
-        val payload = sourcePayloads[HwtSource.Mode.BIN] ?: run { message("XML 格式仅能用于 WATCH 系列全能模式直装，不支持替换；WATCH 系列全能模式只支持直装"); return }
+        val imported = source ?: run { message("Pilih file HWT terlebih dahulu"); return }
+        val payload = sourcePayloads[HwtSource.Mode.BIN] ?: run { message("Format XML hanya dapat digunakan untuk pasang langsung pada seri WATCH mode standar, tidak mendukung penggantian; seri WATCH mode standar hanya mendukung pasang langsung"); return }
         try {
             val row = captureRow(face, epoch)
             val (observed, snapshot) = currentRow(row)
@@ -1091,8 +1091,8 @@ class WatchViewModel(application: Application) : AndroidViewModel(application), 
             if(payload.source !== imported || !payload.file.isFile || payload.file.length() != payload.size.toLong()) throw Core.Fault("PAYLOAD_SNAPSHOT_UNAVAILABLE")
             val title = row.rendered.title
             val filename = mutable.value.source?.fileName ?: imported.title
-            val currentWarning = if(FacePolicy.current(current)) "\n该表盘正在使用，替换时手表可能切换显示。" else ""
-            prompt("replacement", "替换该表盘？", "$title\nID：${current.id}\n文件：$filename\n${current.version} → ${target.version}\n替换固定使用：经典/BIN 载荷 ${payload.size} B$currentWarning\n\n将覆盖该 ID 的现有内容，不使用当前全能模式直装选择。", true, "替换", {
+            val currentWarning = if(FacePolicy.current(current)) "\nTampilan jam ini sedang digunakan, jam tangan mungkin berpindah tampilan saat penggantian." else ""
+            prompt("replacement", "Ganti Tampilan Jam Ini?", "$title\nID: ${current.id}\nFile: $filename\n${current.version} → ${target.version}\nPenggantian selalu menggunakan: Payload Klasik/BIN ${payload.size} B$currentWarning\n\nKonten ID ini akan ditimpa, tanpa menggunakan pilihan pasang langsung mode standar.", true, "Ganti", {
                 // 确认先创建会话，再廉价重验；原卡/源副本与上下文已闭包捕获，不能改选其他行。
                 startReplacement(target, imported, payload, title, filename)
             })
@@ -1166,7 +1166,7 @@ class WatchViewModel(application: Application) : AndroidViewModel(application), 
         if(deletionPreparation != null || replacementActive()) throw Core.Fault("WATCHFACE_OPERATION_BUSY")
         val queued = QueuedStart(tokens.incrementAndGet(), kind, epoch, runtime.snapshot().operationRevision)
         startingOperation = queued
-        mutable.update { it.copy(operation = OperationInfo(kind, "WAIT_OPERATION", if(kind == "deletion") "正在开始删除" else "正在开始替换", null, true)) }
+        mutable.update { it.copy(operation = OperationInfo(kind, "WAIT_OPERATION", if(kind == "deletion") "Memulai penghapusan" else "Memulai penggantian", null, true)) }
         try {
             action()
             // 串行屏障确保已执行原生入队；只有新的操作快照才能替代此前摘要。
@@ -1199,7 +1199,7 @@ class WatchViewModel(application: Application) : AndroidViewModel(application), 
         try {
             val row = captureRow(face, epoch, activation = true)
             val actual = currentActivationFace(row)
-            if(FacePolicy.current(actual)) { message("该表盘正在使用"); return }
+            if(FacePolicy.current(actual)) { message("Tampilan jam ini sedang digunakan"); return }
             val request = runtime.watchfaces.newActivationRequest(actual, epoch)
             identity = request.identity
             val title = row.rendered.title
@@ -1239,7 +1239,7 @@ class WatchViewModel(application: Application) : AndroidViewModel(application), 
             if(!FacePolicy.canDelete(row.face)) throw Core.Fault("SELECT_EXISTING_DELETABLE_FACE")
             val captured = DeletionPreparation(tokens.incrementAndGet(), row)
             preparation = captured; deletionPreparation = captured
-            runtime.logs.record("删除准备", "token=${captured.token} id=${row.face.id} version=${row.face.version} captured_epoch=$epoch new_list_required=true")
+            runtime.logs.record("Persiapan Hapus", "token=${captured.token} id=${row.face.id} version=${row.face.version} captured_epoch=$epoch new_list_required=true")
             runtime.watchfaces.prepareDeletion(row.face, epoch, object : WatchfaceManager.DeletionPreparationListener {
                 override fun onPrepared(prepared: TlvView.Face, preparedEpoch: Long) {
                     main.post {
@@ -1272,9 +1272,9 @@ class WatchViewModel(application: Application) : AndroidViewModel(application), 
             if(epoch != row.epoch || !matchesRow(row.rendered, prepared)) throw Core.Fault("DELETE_PREPARATION_CHANGED")
             val actual = currentDeletionFace(row)
             val title = row.rendered.title
-            val currentWarning = if(FacePolicy.current(actual)) "\n该表盘正在使用，删除后手表可能切换到其他表盘。" else ""
-            val version = actual.version.ifEmpty { "手表回报为空" }
-            prompt("deletion", "删除该表盘？", "$title\nID：${actual.id}\n原版本：$version$currentWarning\n\n将从手表移除该表盘，删除后无法直接恢复。", true, "删除", { startDeletion(row, title) }, ownedToken = preparation.token)
+            val currentWarning = if(FacePolicy.current(actual)) "\nTampilan jam ini sedang digunakan, jam tangan mungkin beralih ke tampilan jam lain setelah dihapus." else ""
+            val version = actual.version.ifEmpty { "Jam tangan melaporkan kosong" }
+            prompt("deletion", "Hapus Tampilan Jam Ini?", "$title\nID: ${actual.id}\nVersi asli: $version$currentWarning\n\nTampilan jam ini akan dihapus dari jam tangan dan tidak dapat langsung dipulihkan.", true, "Hapus", { startDeletion(row, title) }, ownedToken = preparation.token)
         } catch(e: Exception) { message(deletionError(Core.code(e))) }
     }
     private fun startDeletion(row: RowTarget, title: String) {
@@ -1290,14 +1290,14 @@ class WatchViewModel(application: Application) : AndroidViewModel(application), 
             runtime.watchfaces.beginDeletion(actual, epoch, request)
         } catch(e: Exception) { deletionUiRejected(Core.code(e), request.identity) }
     }
-    private fun prompt(kind: String, title: String, message: String, danger: Boolean, positive: String, action: () -> Unit, cancel: () -> Unit = {}, negative: String = "取消", ownedToken: Long? = null) {
+    private fun prompt(kind: String, title: String, message: String, danger: Boolean, positive: String, action: () -> Unit, cancel: () -> Unit = {}, negative: String = "Batal", ownedToken: Long? = null) {
         invalidatePrompt(); val token = ownedToken ?: tokens.incrementAndGet(); pending = Pending(token, action, cancel); mutable.update { it.copy(prompt = ActionPrompt(token, kind, title, message, danger, positive, negative)) }
     }
     private fun invalidatePrompt() { pending = null; deletionPreparation = null; mutable.update { it.copy(prompt = null) } }
-    override fun confirmAction(token: Long) { val p = pending ?: return; if(p.token != token || mutable.value.prompt?.token != token || closed) return; pending = null; mutable.update { it.copy(prompt = null) }; runCatching(p.action).onFailure { val code = Core.code(it); runtime.logs.record("UI_ACTION_ERROR", "code=$code"); message("操作未开始：$code") } }
+    override fun confirmAction(token: Long) { val p = pending ?: return; if(p.token != token || mutable.value.prompt?.token != token || closed) return; pending = null; mutable.update { it.copy(prompt = null) }; runCatching(p.action).onFailure { val code = Core.code(it); runtime.logs.record("UI_ACTION_ERROR", "code=$code"); message("Operasi belum dimulai: $code") } }
     override fun dismissAction(token: Long) { val p = pending ?: return; if(p.token != token) return; val connectionCancel = mutable.value.prompt?.kind == "account-warning"; pending = null; mutable.update { it.copy(prompt = null, connectionFormRevision = it.connectionFormRevision + if(connectionCancel) 1L else 0L) }; p.cancel() }
-    override fun exportLogs(uri: Uri) { val text = runtime.logs.snapshot(); io.execute { runCatching { app.contentResolver.openOutputStream(uri, "wt").use { if(it == null) throw IllegalStateException(); it.write(text.toByteArray(Charsets.UTF_8)) } }.onSuccess { main.post { message("已导出脱敏诊断日志") } }.onFailure { main.post { message("日志导出失败") } } } }
-    override fun clearLogs() { if(!closed && !runtime.watchfaces.busy() && !replacementActive() && !preparing && startingOperation == null && deletionPreparation == null) runtime.logs.clear() else message("操作中保留日志") }
+    override fun exportLogs(uri: Uri) { val text = runtime.logs.snapshot(); io.execute { runCatching { app.contentResolver.openOutputStream(uri, "wt").use { if(it == null) throw IllegalStateException(); it.write(text.toByteArray(Charsets.UTF_8)) } }.onSuccess { main.post { message("Log diagnostik tersamarkan berhasil diekspor") } }.onFailure { main.post { message("Gagal mengekspor log") } } } }
+    override fun clearLogs() { if(!closed && !runtime.watchfaces.busy() && !replacementActive() && !preparing && startingOperation == null && deletionPreparation == null) runtime.logs.clear() else message("Log tetap disimpan selama operasi berlangsung") }
     private fun cleanAsync(s: HwtSource) {
         val cleanup = Runnable { runCatching { HwtSource.cleanup(app.filesDir, s.directory) }.onFailure { runtime.logs.record("CACHE_ERROR", "code=${it.javaClass.simpleName}") } }
         try { io.execute(cleanup) }
@@ -1311,12 +1311,12 @@ class WatchViewModel(application: Application) : AndroidViewModel(application), 
     }
     override fun clearCache() {
         if(closed) return
-        if(runtime.watchfaces.busy() || replacementActive() || preparing || startingOperation != null || deletionPreparation != null || filePickToken != null) { message("请先结束当前表盘操作"); return }
+        if(runtime.watchfaces.busy() || replacementActive() || preparing || startingOperation != null || deletionPreparation != null || filePickToken != null) { message("Selesaikan operasi tampilan jam saat ini terlebih dahulu"); return }
         invalidatePrompt()
         val old = source; source = null; sourcePayloads = emptyMap(); chosenPayloadKind = null
         old?.let(::cleanAsync)
         mutable.update { it.copy(source = null) }
-        message("导入缓存已清除")
+        message("Cache impor telah dibersihkan")
     }
     override fun onCleared() { closed = true; filePickToken = null; scanGeneration++; invalidatePrompt(); scanner.stop(); runtime.removeObserver(observer); runtime.unpair.removeListener(removalObserver); updateIo.shutdownNow(); io.shutdown(); super.onCleared() }
 }

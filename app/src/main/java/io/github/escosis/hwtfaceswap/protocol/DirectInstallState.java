@@ -117,8 +117,8 @@ public final class DirectInstallState {
     /** UI notice only: does not change the native completion contract or send any command. */
     public static String completionNotice(String summary) {
         boolean needOne = summary != null && java.util.regex.Pattern.compile("(?:^|\\s)post_need=1(?:\\s|$)").matcher(summary).find();
-        if (needOne) return "客户端直装流程已结束；手表回复need=1，尚未确认表盘接纳或应用。本次不会再次上传，请保存日志并核对列表。";
-        return "客户端直装流程已结束，但尚未确认表盘接纳或应用。请在手表核对画面，并刷新列表。";
+        if (needOne) return "Alur pasang langsung klien telah selesai; jam tangan membalas need=1, penerimaan atau penerapan tampilan jam belum terkonfirmasi. Tidak akan mengunggah ulang, simpan log dan periksa daftar.";
+        return "Alur pasang langsung klien telah selesai, tetapi penerimaan atau penerapan tampilan jam belum terkonfirmasi. Periksa layar jam tangan lalu segarkan daftar.";
     }
 
     public String summary() {

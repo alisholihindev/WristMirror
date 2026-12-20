@@ -156,7 +156,7 @@ internal fun FacesScreen(
                 expansionScroll.cancelAll()
                 listState.animateScrollToItem(firstFace)
             }
-            Toast.makeText(context, "展开目标表盘的信息，再点击「替换」即可替换安装", Toast.LENGTH_LONG).show()
+            Toast.makeText(context, "Buka detail tampilan jam target, lalu ketuk \"Ganti\" untuk memasang", Toast.LENGTH_LONG).show()
         }
     }
     // Validation only cancels invalid in-flight intents; refresh/name/state updates never create one.
@@ -165,7 +165,7 @@ internal fun FacesScreen(
     LaunchedEffect(state.connectionEpoch, state.listRefreshing) {
         val current = host.state()
         if (owner.get() && current.connectionEpoch == state.connectionEpoch && UiPolicy.showFaceRefreshNotice(current)) {
-            Toast.makeText(context, "正在刷新表盘列表，请稍候", Toast.LENGTH_SHORT).show()
+            Toast.makeText(context, "Sedang menyegarkan daftar tampilan jam, harap tunggu", Toast.LENGTH_SHORT).show()
         }
     }
     LazyColumn(
@@ -207,12 +207,12 @@ internal fun FacesScreen(
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
                         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                            Text(if (sourceSnapshot == null) "HWT 文件：未选择" else "HWT 文件：", fontSize = 16.sp, fontWeight = FontWeight.Medium)
+                            Text(if (sourceSnapshot == null) "File HWT: Belum dipilih" else "File HWT:", fontSize = 16.sp, fontWeight = FontWeight.Medium)
                             sourceSnapshot?.let { file ->
                                 Text(file.fileName.uiText(), fontSize = 16.sp, maxLines = 2, overflow = TextOverflow.Ellipsis)
                             }
                         }
-                        if (sourceSnapshot != null) ExpandButton(showSource, "文件信息", onClick = toggleSource)
+                        if (sourceSnapshot != null) ExpandButton(showSource, "info file", onClick = toggleSource)
                     }
                     AnimatedVisibility(
                         visibleState = sourceTransition,
@@ -237,26 +237,26 @@ internal fun FacesScreen(
         }
         item(key = "list_heading") {
             SectionHeading(when {
-                state.listReady && state.listComplete -> "全部表盘（${state.faces.size}）"
-                state.faces.isNotEmpty() -> "已读取的表盘（${state.faces.size}）"
-                else -> "表盘列表"
+                state.listReady && state.listComplete -> "Semua Tampilan Jam (${state.faces.size})"
+                state.faces.isNotEmpty() -> "Tampilan Jam Terbaca (${state.faces.size})"
+                else -> "Daftar Tampilan Jam"
             })
         }
         if (state.faces.isEmpty()) {
             item(key = "empty") {
                 EmptyCard(
                     title = when {
-                        state.listRefreshing -> "正在读取表盘"
-                        state.listReady && state.listComplete -> "手表返回了空列表"
-                        state.listReady -> "没有读到信息完整的表盘"
-                        else -> "尚未读取到表盘"
+                        state.listRefreshing -> "Sedang membaca tampilan jam"
+                        state.listReady && state.listComplete -> "Jam tangan mengembalikan daftar kosong"
+                        state.listReady -> "Tidak ada tampilan jam dengan info lengkap"
+                        else -> "Belum ada tampilan jam terbaca"
                     },
                     message = when {
-                        state.connected && state.quarantine -> "请重新连接手表后刷新列表。"
-                        state.listRefreshing -> "正在等待手表返回表盘列表。"
-                        state.listReady -> "可选择 HWT 文件，尝试直接安装表盘。"
-                        state.connected -> "点击刷新，等待手表返回表盘列表。"
-                        else -> "请先前往设备页连接手表。"
+                        state.connected && state.quarantine -> "Hubungkan ulang jam tangan lalu segarkan daftar."
+                        state.listRefreshing -> "Menunggu jam tangan mengembalikan daftar tampilan jam."
+                        state.listReady -> "Anda dapat memilih file HWT untuk mencoba pasang langsung."
+                        state.connected -> "Ketuk segarkan dan tunggu jam tangan mengembalikan daftar."
+                        else -> "Buka halaman Perangkat untuk menghubungkan jam tangan terlebih dahulu."
                     },
                     icon = WatchIcons.Faces,
                 )
@@ -387,16 +387,16 @@ private fun FaceRow(
                     )
                     if (face.current) {
                         Spacer(Modifier.width(8.dp))
-                        Text("正在使用", fontSize = 12.sp, color = colors.onSurfaceVariantSummary)
+                        Text("Sedang digunakan", fontSize = 12.sp, color = colors.onSurfaceVariantSummary)
                     }
-                    ExpandButton(expanded, "表盘信息", onClick = toggle)
+                    ExpandButton(expanded, "info tampilan jam", onClick = toggle)
                 }
                 if (expanded) {
                     Column(Modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 8.dp)) {
                         Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                            ValueRow("版本", face.version.ifBlank { "手表未提供" })
+                            ValueRow("Versi", face.version.ifBlank { "Tidak disediakan jam tangan" })
                             ValueRow("ID", face.id)
-                            ValueRow("类型", face.kind)
+                            ValueRow("Tipe", face.kind)
                         }
                         HorizontalDivider(
                             modifier = Modifier.padding(vertical = 8.dp), thickness = 0.5.dp,
@@ -415,11 +415,11 @@ private fun FaceRow(
 
 @Composable
 private fun ExpandButton(expanded: Boolean, label: String, onClick: () -> Unit) {
-    val angle by animateFloatAsState(if (expanded) 180f else 0f, tween(160), label = "展开箭头")
+    val angle by animateFloatAsState(if (expanded) 180f else 0f, tween(160), label = "expand_arrow")
     IconButton(onClick = onClick) {
         Icon(
             imageVector = WatchIcons.Expand,
-            contentDescription = (if (expanded) "收起" else "展开") + label,
+            contentDescription = (if (expanded) "Tutup " else "Buka ") + label,
             modifier = Modifier.size(24.dp).rotate(angle),
             tint = MiuixTheme.colorScheme.onSurfaceVariantSummary,
         )
@@ -436,15 +436,15 @@ private fun SourceDetails(
             verticalAlignment = Alignment.CenterVertically) {
             HwtPreview(source)
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                ValueRow("名称", source.title, compact = true)
+                ValueRow("Nama", source.title, compact = true)
                 // 格式按文件自身结构显示，不按默认直装载荷改写。
-                ValueRow("格式", PayloadKinds.displayFormat(source.detectedPayloadKinds), compact = true)
-                ValueRow("大小", formatBytes(source.sourceBytes), compact = true)
-                ValueRow("版本", source.xmlVersion.ifBlank { "未提供" }, compact = true)
-                ValueRow("屏幕", source.screen, compact = true)
+                ValueRow("Format", PayloadKinds.displayFormat(source.detectedPayloadKinds), compact = true)
+                ValueRow("Ukuran", formatBytes(source.sourceBytes), compact = true)
+                ValueRow("Versi", source.xmlVersion.ifBlank { "Tidak tersedia" }, compact = true)
+                ValueRow("Layar", source.screen, compact = true)
             }
         }
-        if (source.payloadDiagnostic.isNotBlank()) ValueRow("诊断", source.payloadDiagnostic, compact = true)
+        if (source.payloadDiagnostic.isNotBlank()) ValueRow("Diagnostik", source.payloadDiagnostic, compact = true)
         MutedText(PayloadKinds.formatNote(source.detectedPayloadKinds), Modifier.fillMaxWidth())
     }
 }

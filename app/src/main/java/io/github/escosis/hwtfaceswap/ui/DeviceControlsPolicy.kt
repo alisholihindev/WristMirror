@@ -7,8 +7,8 @@ import io.github.escosis.hwtfaceswap.UiPolicy
 internal enum class DeviceControl { CONNECT, CONFIGURE_ID, UNPAIR }
 
 internal enum class DeviceControlHint(val text: String) {
-    SELECT_DEVICE("请先选择设备"),
-    CONFIGURE_ID("请先配置华为 ID"),
+    SELECT_DEVICE("Pilih perangkat terlebih dahulu"),
+    CONFIGURE_ID("Atur Huawei ID terlebih dahulu"),
 }
 
 /** 纯判断，不读取/保存 ID，不创建设备，不扫描、连接或打开窗口。 */

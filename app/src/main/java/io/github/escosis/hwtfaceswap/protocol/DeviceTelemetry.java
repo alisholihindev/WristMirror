@@ -86,7 +86,7 @@ public final class DeviceTelemetry {
         }
         String serial = text.trim();
         return serial.isEmpty() || serial.equalsIgnoreCase("unknown") || serial.equals("未知") ||
-                serial.equals("未知序列号") || serial.equalsIgnoreCase("null") || serial.equalsIgnoreCase("n/a")
+                serial.equals("未知序列号") || serial.equalsIgnoreCase("Tidak diketahui") || serial.equalsIgnoreCase("null") || serial.equalsIgnoreCase("n/a")
                 ? null : serial;
     }
 

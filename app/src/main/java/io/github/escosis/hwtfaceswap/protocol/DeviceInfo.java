@@ -61,7 +61,7 @@ public final class DeviceInfo {
         }
         String model = text.trim();
         return model.isEmpty() || model.equalsIgnoreCase("unknown") || model.equals("未知") ||
-                model.equals("未知型号") || model.equalsIgnoreCase("null") || model.equalsIgnoreCase("n/a")
+                model.equals("未知型号") || model.equalsIgnoreCase("Tidak diketahui") || model.equalsIgnoreCase("null") || model.equalsIgnoreCase("n/a")
                 ? null : model;
     }
 

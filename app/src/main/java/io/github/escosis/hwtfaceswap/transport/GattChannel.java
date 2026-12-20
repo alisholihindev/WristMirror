@@ -111,7 +111,7 @@ public final class GattChannel implements LinkChannel {
             if(status!=BluetoothGatt.GATT_SUCCESS){fail("GATT_CCCD_REJECTED");return;}
             ready=true;phase("READY",0);
             String name;try{name=device.getName();}catch(SecurityException e){name=null;}
-            listener.onOpen(epoch,name==null?"华为设备":name);pump();
+            listener.onOpen(epoch,name==null?"Perangkat Huawei":name);pump();
         });}
         public void onCharacteristicChanged(BluetoothGatt current,BluetoothGattCharacteristic characteristic,byte[] value){if(current==gatt&&!closed.get()&&NOTIFY.equals(characteristic.getUuid()))listener.onBytes(epoch,value.clone());}
         @SuppressWarnings("deprecation") public void onCharacteristicChanged(BluetoothGatt current,BluetoothGattCharacteristic characteristic){byte[] value=characteristic.getValue();if(value!=null)onCharacteristicChanged(current,characteristic,value);}

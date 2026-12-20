@@ -44,13 +44,13 @@ internal fun AboutScreen(onBack: () -> Unit) {
     val githubUrl = UpdateChecker.REPOSITORY_URL
 
     CollapsingPage(
-        title = "关于",
+        title = "Tentang",
         fullscreen = true,
         navigationIcon = {
             IconButton(onClick = onBack) {
                 Icon(
                     painter = painterResource(R.drawable.ic_keyboard_backspace),
-                    contentDescription = "返回",
+                    contentDescription = "Kembali",
                     tint = MiuixTheme.colorScheme.onSurface,
                 )
             }
@@ -68,21 +68,21 @@ internal fun AboutScreen(onBack: () -> Unit) {
 
             Image(
                 painter = painterResource(R.drawable.app_logo),
-                contentDescription = "腕镜应用图标",
+                contentDescription = "Ikon aplikasi WristMirror",
                 modifier = Modifier.size(128.dp),
             )
 
             Spacer(Modifier.height(16.dp))
 
             Text(
-                text = "腕镜",
+                text = "WristMirror",
                 fontSize = 28.sp,
                 fontWeight = FontWeight.Bold,
                 color = MiuixTheme.colorScheme.onBackground,
             )
             Spacer(Modifier.height(8.dp))
             Text(
-                text = versionName?.let { "v$it" } ?: "版本未知",
+                text = versionName?.let { "v$it" } ?: "Versi tidak diketahui",
                 fontSize = 14.sp,
                 color = MiuixTheme.colorScheme.onSurfaceVariantSummary,
             )
@@ -90,7 +90,7 @@ internal fun AboutScreen(onBack: () -> Unit) {
             Spacer(Modifier.height(24.dp))
 
             Text(
-                text = "一款用于管理华为手表表盘和安装第三方 HWT 表盘的 Android 应用，提供「直接安装」和「替换已有表盘」两种方式（其中替换法支持直装法失灵的新鸿蒙版本），支持采用兼容表盘协议的 WATCH、GT、FIT、BAND 等设备。支持连接、读取、启用和删除手表中表盘，本地 HWT 解析、直装或替换表盘；具体兼容性以设备型号和固件实现为准。华为 ID 与认证资料按设备加密保存在本机，更新检查通过 GitHub 完成。",
+                text = "Aplikasi Android untuk mengelola tampilan jam Huawei dan memasang tampilan jam HWT pihak ketiga, menyediakan dua metode: \"Pasang Langsung\" dan \"Ganti Tampilan Jam\" (metode ganti mendukung versi HarmonyOS terbaru di mana pasang langsung tidak berfungsi), serta mendukung perangkat WATCH, GT, FIT, BAND, dan lainnya yang kompatibel dengan protokol tampilan jam. Mendukung koneksi, pembacaan, pengaktifan, dan penghapusan tampilan jam, parsing HWT lokal, pasang langsung atau penggantian; kompatibilitas bergantung pada model perangkat dan implementasi firmware. Huawei ID dan data autentikasi disimpan terenkripsi per perangkat di lokal, dan pemeriksaan pembaruan dilakukan melalui GitHub.",
                 fontSize = 14.sp,
                 lineHeight = 20.sp,
                 color = MiuixTheme.colorScheme.onSurface,
@@ -106,7 +106,7 @@ internal fun AboutScreen(onBack: () -> Unit) {
                     .fillMaxWidth(),
             ) {
                 ArrowPreference(
-                    title = "项目仓库",
+                    title = "Repositori Proyek",
                     summary = "Escosis/WristMirror",
                     startAction = {
                         Icon(
@@ -120,7 +120,7 @@ internal fun AboutScreen(onBack: () -> Unit) {
                         try {
                             context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(githubUrl)))
                         } catch (_: Exception) {
-                            Toast.makeText(context, "打开链接失败", Toast.LENGTH_SHORT).show()
+                            Toast.makeText(context, "Gagal membuka tautan", Toast.LENGTH_SHORT).show()
                         }
                     },
                 )

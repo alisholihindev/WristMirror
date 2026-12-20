@@ -24,7 +24,7 @@ public final class WatchScanner {
     public boolean hasPermissions(){for(String p:permissions())if(context.checkSelfPermission(p)!=PackageManager.PERMISSION_GRANTED)return false;return true;}
     public BluetoothAdapter adapter(){return adapter;}
     @SuppressLint("MissingPermission") public void start(Listener callback){stop();listener=callback;if(!hasPermissions()){callback.onStopped("BLUETOOTH_PERMISSION_REQUIRED");return;}if(adapter==null||!adapter.isEnabled()){callback.onStopped("BLUETOOTH_DISABLED");return;}active=true;long token=++serial;items.clear();
-        try{for(BluetoothDevice d:adapter.getBondedDevices())add(d,null,null);IntentFilter f=new IntentFilter();f.addAction(BluetoothDevice.ACTION_FOUND);f.addAction(BluetoothAdapter.ACTION_DISCOVERY_FINISHED);if(Build.VERSION.SDK_INT>=33)context.registerReceiver(receiver,f,Context.RECEIVER_EXPORTED);else context.registerReceiver(receiver,f);registered=true;adapter.startDiscovery();BluetoothLeScanner le=adapter.getBluetoothLeScanner();if(le!=null)le.startScan(Collections.emptyList(),new ScanSettings.Builder().setScanMode(ScanSettings.SCAN_MODE_LOW_LATENCY).build(),scan);main.postDelayed(()->{if(active&&serial==token){stop();callback.onStopped("扫描完成");}},12000L);}catch(SecurityException e){stop();callback.onStopped("BLUETOOTH_PERMISSION_REQUIRED");}catch(RuntimeException e){stop();callback.onStopped("SCAN_FAILED");}}
+        try{for(BluetoothDevice d:adapter.getBondedDevices())add(d,null,null);IntentFilter f=new IntentFilter();f.addAction(BluetoothDevice.ACTION_FOUND);f.addAction(BluetoothAdapter.ACTION_DISCOVERY_FINISHED);if(Build.VERSION.SDK_INT>=33)context.registerReceiver(receiver,f,Context.RECEIVER_EXPORTED);else context.registerReceiver(receiver,f);registered=true;adapter.startDiscovery();BluetoothLeScanner le=adapter.getBluetoothLeScanner();if(le!=null)le.startScan(Collections.emptyList(),new ScanSettings.Builder().setScanMode(ScanSettings.SCAN_MODE_LOW_LATENCY).build(),scan);main.postDelayed(()->{if(active&&serial==token){stop();callback.onStopped("Pemindaian selesai");}},12000L);}catch(SecurityException e){stop();callback.onStopped("BLUETOOTH_PERMISSION_REQUIRED");}catch(RuntimeException e){stop();callback.onStopped("SCAN_FAILED");}}
 
     /** 名称是否像手表；只用于分组，不丢弃设备。 */
     static boolean looksLikeWatch(String name){
@@ -42,7 +42,7 @@ public final class WatchScanner {
         if(!active||d==null)return;
         try{
             String discovered=displayName(d.getName(),discoveredName);
-            String name=discovered==null?"未命名设备":discovered;
+            String name=discovered==null?"Perangkat Tanpa Nama":discovered;
             // 配对状态与名称判断相互独立。
             String address=d.getAddress();
             if(items.size()>=MAX_ITEMS&&!items.containsKey(address))return;

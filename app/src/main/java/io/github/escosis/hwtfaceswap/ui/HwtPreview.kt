@@ -89,7 +89,7 @@ internal fun HwtPreview(source: SourceInfo) {
         val path = source.previewPath
         val hash = source.previewSha256
         if (path == null || hash == null) {
-            MutedText("HWT 未提供可用预览图")
+            MutedText("HWT tidak menyediakan pratinjau")
         } else {
             val files = LocalContext.current.applicationContext.filesDir
             val state by produceState<PreviewState>(PreviewState.Loading, files, path, hash) {
@@ -105,11 +105,11 @@ internal fun HwtPreview(source: SourceInfo) {
                 contentAlignment = Alignment.Center,
             ) {
                 when (val current = state) {
-                    PreviewState.Loading -> MutedText("正在读取预览")
-                    PreviewState.Unavailable -> MutedText("预览不可用")
+                    PreviewState.Loading -> MutedText("Memuat pratinjau")
+                    PreviewState.Unavailable -> MutedText("Pratinjau tidak tersedia")
                     is PreviewState.Ready -> Image(
                         bitmap = current.image,
-                        contentDescription = "所选 HWT 预览",
+                        contentDescription = "Pratinjau HWT terpilih",
                         modifier = Modifier.fillMaxSize(),
                         contentScale = ContentScale.Fit,
                     )

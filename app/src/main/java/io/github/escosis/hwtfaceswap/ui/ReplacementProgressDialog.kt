@@ -58,20 +58,20 @@ internal fun replacementDialogSucceeded(info: ReplacementDialogInfo): Boolean =
     }
 
 internal fun operationDialogTitle(info: ReplacementDialogInfo): String = when(info.operation.kind) {
-    "direct_install" -> "安装表盘"
-    "deletion" -> "删除表盘"
-    "activation" -> "启用表盘"
-    else -> "替换表盘"
+    "direct_install" -> "Pasang Tampilan Jam"
+    "deletion" -> "Hapus Tampilan Jam"
+    "activation" -> "Aktifkan Tampilan Jam"
+    else -> "Ganti Tampilan Jam"
 }
 
 internal fun operationDialogStatusText(info: ReplacementDialogInfo): String = when {
     info.operation.kind == "direct_install" && info.operation.stage == "COMPLETED" && !info.operation.active && !info.operation.failed ->
-        if (info.operation.detail.startsWith("客户端直装流程已结束")) info.operation.detail
+        if (info.operation.detail.startsWith("Alur pasang langsung klien telah selesai")) info.operation.detail
         else io.github.escosis.hwtfaceswap.protocol.DirectInstallState.completionNotice(info.operation.detail)
-    replacementDialogSucceeded(info) -> when(info.operation.kind) { "direct_install" -> "表盘已安装"; "deletion" -> "表盘已删除"; "activation" -> "表盘已启用"; else -> "表盘已替换" }
-    info.operation.stage == "CANCELLED" -> when(info.operation.kind) { "direct_install" -> "安装已取消"; "deletion" -> "删除已取消"; "activation" -> "启用已取消"; else -> "替换已取消" }
+    replacementDialogSucceeded(info) -> when(info.operation.kind) { "direct_install" -> "Tampilan jam terpasang"; "deletion" -> "Tampilan jam terhapus"; "activation" -> "Tampilan jam diaktifkan"; else -> "Tampilan jam terganti" }
+    info.operation.stage == "CANCELLED" -> when(info.operation.kind) { "direct_install" -> "Pemasangan dibatalkan"; "deletion" -> "Penghapusan dibatalkan"; "activation" -> "Pengaktifan dibatalkan"; else -> "Penggantian dibatalkan" }
     else -> info.operation.detail.ifBlank { info.operation.stage.ifBlank {
-        when(info.operation.kind) { "deletion" -> "等待删除状态"; "activation" -> "等待启用状态"; else -> "等待替换状态" }
+        when(info.operation.kind) { "deletion" -> "Menunggu status penghapusan"; "activation" -> "Menunggu status pengaktifan"; else -> "Menunggu status penggantian" }
     } }
 }
 
@@ -119,7 +119,7 @@ internal fun ReplacementProgressDialog(state: AppUiState, actions: AppActions) {
                     Text(operationDialogTitle(info), style = MiuixTheme.textStyles.title4, fontWeight = FontWeight.Medium)
                     if (info.title.isNotBlank()) Text(info.title.uiText(), style = MiuixTheme.textStyles.body1, maxLines = 2, overflow = TextOverflow.Ellipsis)
                     if ((info.operation.kind == "replacement" || info.operation.kind == "direct_install") && info.fileName.isNotBlank()) Text(
-                        "HWT 文件：${info.fileName.uiText()}", style = MiuixTheme.textStyles.body2,
+                        "File HWT: ${info.fileName.uiText()}", style = MiuixTheme.textStyles.body2,
                         color = MiuixTheme.colorScheme.onSurfaceVariantSummary,
                         maxLines = 2, overflow = TextOverflow.Ellipsis,
                     )
@@ -146,7 +146,7 @@ internal fun ReplacementProgressDialog(state: AppUiState, actions: AppActions) {
                         if (percent != null) MutedText("$percent%")
                     } else {
                         Spacer(Modifier.height(2.dp))
-                        ActionButton("关闭", ::dismiss, Modifier.fillMaxWidth(), primary = true)
+                        ActionButton("Tutup", ::dismiss, Modifier.fillMaxWidth(), primary = true)
                     }
                 }
             }

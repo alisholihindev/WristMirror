@@ -17,7 +17,7 @@ internal fun faceCardIconAlpha(theme: ThemeMode, systemDark: Boolean): Float =
 
 /** 逐卡操作只使用原始 ID / 版本观察；显示名称不参与目标身份。 */
 internal enum class FaceCardAction(val label: String) {
-    REPLACE("替换"), ENABLE("启用"), DELETE("删除"),
+    REPLACE("Ganti"), ENABLE("Aktifkan"), DELETE("Hapus"),
 }
 
 internal enum class FacePageAction { REFRESH, CHOOSE_HWT, CLEAR_IMPORT_CACHE, DIRECT_INSTALL }
@@ -104,15 +104,15 @@ internal data class FaceCardInteractionGuard(
 
 /** 真实 UI 使用的纯入口策略。既不查询手表，也不推定协议、许可或安装结果。 */
 internal object FaceCardPolicy {
-    private val introduction = FaceCardDisabledReason("introduction", "请先阅读并确认使用说明")
-    private val unpair = FaceCardDisabledReason("unpair", "解除配对处理中，请稍候")
-    private val busy = FaceCardDisabledReason("busy", "操作进行中，请保持连接并等待。")
-    private val disconnected = FaceCardDisabledReason("disconnected", "请先前往设备页连接手表")
-    private val quarantined = FaceCardDisabledReason("quarantine", "请重新连接后刷新表盘列表")
-    private val refreshing = FaceCardDisabledReason("refreshing", "正在刷新表盘列表，请稍候")
-    private val expired = FaceCardDisabledReason("expired", "请刷新表盘列表")
-    private val sourceRequired = FaceCardDisabledReason("source", "请先选择 HWT 文件")
-    private val alreadyCurrent = FaceCardDisabledReason("current", "该表盘正在使用，无需重复启用")
+    private val introduction = FaceCardDisabledReason("introduction", "Baca dan konfirmasi panduan penggunaan terlebih dahulu")
+    private val unpair = FaceCardDisabledReason("unpair", "Pelepasan pemasangan sedang diproses, harap tunggu")
+    private val busy = FaceCardDisabledReason("busy", "Operasi sedang berlangsung, harap pertahankan koneksi dan tunggu.")
+    private val disconnected = FaceCardDisabledReason("disconnected", "Buka halaman Perangkat untuk menghubungkan jam tangan terlebih dahulu")
+    private val quarantined = FaceCardDisabledReason("quarantine", "Hubungkan ulang lalu segarkan daftar tampilan jam")
+    private val refreshing = FaceCardDisabledReason("refreshing", "Sedang menyegarkan daftar tampilan jam, harap tunggu")
+    private val expired = FaceCardDisabledReason("expired", "Segarkan daftar tampilan jam")
+    private val sourceRequired = FaceCardDisabledReason("source", "Pilih file HWT terlebih dahulu")
+    private val alreadyCurrent = FaceCardDisabledReason("current", "Tampilan jam ini sedang digunakan, tidak perlu diaktifkan lagi")
 
     /** 启用、删除和替换分别核对资格；显式空版本不是可用于替换的版本基线。 */
     fun reason(state: AppUiState, face: FaceItem, action: FaceCardAction): FaceCardDisabledReason? {
@@ -120,12 +120,12 @@ internal object FaceCardPolicy {
         if (!rowCurrent(face, state.connectionEpoch, state)) return expired
         when (action) {
             FaceCardAction.ENABLE -> {
-                if (!face.activatable) return FaceCardDisabledReason("activation_unsupported", "该表盘的类型或资源信息不支持启用，请刷新后重试")
+                if (!face.activatable) return FaceCardDisabledReason("activation_unsupported", "Tipe atau informasi resource tampilan jam ini tidak mendukung pengaktifan, segarkan lalu coba lagi")
                 if (face.current) return alreadyCurrent
             }
             FaceCardAction.REPLACE, FaceCardAction.DELETE -> {
                 if (action == FaceCardAction.REPLACE && face.version.isEmpty()) {
-                    return FaceCardDisabledReason("version_missing", "手表未提供原版本，暂不能替换。刷新后若读到实际版本，可再操作。")
+                    return FaceCardDisabledReason("version_missing", "Jam tangan tidak menyediakan versi asli, sementara tidak dapat diganti. Jika versi terbaca setelah disegarkan, silakan coba lagi.")
                 }
                 if (!(if (action == FaceCardAction.DELETE) face.deletable else face.selectable)) return overwriteReason(face, action)
                 if (action == FaceCardAction.REPLACE && state.source == null) return sourceRequired
@@ -133,8 +133,8 @@ internal object FaceCardPolicy {
                     return FaceCardDisabledReason(
                         "bin_missing",
                         if (state.source.payloadKinds.any { it == PayloadKinds.CONTAINER || it == PayloadKinds.STRIPPED })
-                            "XML 格式仅支持 WATCH 系列全能模式直装，不支持替换"
-                        else "该 HWT 未找到可传输的表盘内容",
+                            "Format XML hanya mendukung pasang langsung pada seri WATCH mode standar, tidak mendukung penggantian"
+                        else "Tidak ditemukan konten tampilan jam yang dapat ditransfer pada HWT ini",
                     )
             }
         }
@@ -262,8 +262,8 @@ internal object FaceCardPolicy {
             commonReason(state) ?: when {
                 state.source == null -> sourceRequired
                 state.source.payloadKind !in state.source.payloadKinds || PayloadKinds.mode(state.source.payloadKind) == null || state.source.payloadBytes <= 0 ->
-                    FaceCardDisabledReason("bin_missing", "该 HWT 未找到可传输的表盘内容")
-                state.source.payloadBytes > Core.MAX_MEMBER -> FaceCardDisabledReason("direct_size", "表盘内容超过直接安装的大小上限")
+                    FaceCardDisabledReason("bin_missing", "Tidak ditemukan konten tampilan jam yang dapat ditransfer pada HWT ini")
+                state.source.payloadBytes > Core.MAX_MEMBER -> FaceCardDisabledReason("direct_size", "Konten tampilan jam melebihi batas ukuran pasang langsung")
                 else -> null
             }
         } else if (action == FacePageAction.REFRESH) when {
@@ -275,11 +275,11 @@ internal object FaceCardPolicy {
 
     private fun overwriteReason(face: FaceItem, action: FaceCardAction): FaceCardDisabledReason {
         val label = action.label
-        val special = face.kind in setOf("趣味贴纸", "相册表盘", "视频表盘", "万花筒表盘", "穿戴表盘")
+        val special = face.kind in setOf("Stiker Interaktif", "Tampilan Jam Galeri", "Tampilan Jam Video", "Tampilan Jam Kaleidoskop", "Tampilan Jam Wearable")
         return if (special) FaceCardDisabledReason(
             "special_${action.name}",
-            if (face.activatable) "${face.kind}仅支持启用，不支持$label"
-            else "${face.kind}不支持$label；启用还需有效的已安装资源信息",
-        ) else FaceCardDisabledReason("overwrite_${action.name}", "该类型表盘不支持$label，仅可对符合条件的普通表盘执行此操作")
+            if (face.activatable) "${face.kind} hanya mendukung pengaktifan, tidak mendukung $label"
+            else "${face.kind} tidak mendukung $label; pengaktifan juga memerlukan informasi resource terpasang yang valid",
+        ) else FaceCardDisabledReason("overwrite_${action.name}", "Tipe tampilan jam ini tidak mendukung $label, hanya berlaku untuk tampilan jam biasa yang memenuhi syarat")
     }
 }

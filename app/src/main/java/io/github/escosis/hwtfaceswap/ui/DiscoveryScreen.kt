@@ -73,7 +73,7 @@ internal data class DiscoverySections(
     val isEmpty: Boolean get() = history.isEmpty() && bonded.isEmpty() && available.isEmpty()
 }
 
-private const val UNNAMED = "未命名设备"
+private const val UNNAMED = "Perangkat Tanpa Nama"
 
 /** 未命名设备显示地址，其余只显示名称。 */
 internal fun discoveryLabel(device: NearbyWatch): String =
@@ -121,13 +121,13 @@ internal fun DiscoveryScreen(
     val listState = rememberLazyListState()
     val pullState = rememberPullToRefreshState()
     CollapsingPage(
-        title = "添加设备",
+        title = "Tambah Perangkat",
         fullscreen = true,
         navigationIcon = {
             IconButton(onClick = onBack) {
                 Icon(
                     painter = painterResource(R.drawable.ic_keyboard_backspace),
-                    contentDescription = "返回",
+                    contentDescription = "Kembali",
                     modifier = Modifier.size(24.dp),
                     tint = MiuixTheme.colorScheme.onSurface,
                 )
@@ -157,13 +157,13 @@ internal fun DiscoveryScreen(
                 if (state.scanning) {
                     Icon(
                         MiuixIcons.Basic.Close,
-                        contentDescription = "停止搜索",
+                        contentDescription = "Hentikan pemindaian",
                         tint = MiuixTheme.colorScheme.onSurface,
                     )
                 } else {
                     Icon(
                         WatchIcons.Refresh,
-                        contentDescription = "搜索设备",
+                        contentDescription = "Pindai perangkat",
                         tint = MiuixTheme.colorScheme.onSurface,
                     )
                 }
@@ -178,7 +178,7 @@ internal fun DiscoveryScreen(
                     content = {
                         ListPopupColumn {
                             DropdownImpl(
-                                text = "显示所有设备",
+                                text = "Tampilkan semua perangkat",
                                 optionSize = 1,
                                 isSelected = showAll,
                                 index = 0,
@@ -197,7 +197,7 @@ internal fun DiscoveryScreen(
                 ) {
                     Icon(
                         WatchIcons.MoreCircle,
-                        contentDescription = "筛选设备",
+                        contentDescription = "Filter perangkat",
                         tint = MiuixTheme.colorScheme.onSurface,
                     )
                 }
@@ -210,7 +210,7 @@ internal fun DiscoveryScreen(
             isRefreshing = false,
             pullToRefreshState = pullState,
             onRefresh = { if (canChoose && !state.scanning) onScan() },
-            refreshTexts = listOf("下拉刷新", "松开刷新", "正在刷新", "刷新完成"),
+            refreshTexts = listOf("Tarik untuk menyegarkan", "Lepas untuk menyegarkan", "Menyegarkan...", "Selesai menyegarkan"),
             contentPadding = PaddingValues(top = insets.calculateTopPadding() + 6.dp),
         ) {
         LazyColumn(
@@ -223,9 +223,9 @@ internal fun DiscoveryScreen(
             ),
             verticalArrangement = Arrangement.spacedBy(6.dp),
         ) {
-            section("history", "历史设备", "（本应用成功连接过的设备）", sections.history, canChoose, onChoose)
-            section("bonded", "已配对设备", null, sections.bonded, canChoose, onChoose)
-            section("available", "可用设备", null, sections.available, canChoose, onChoose)
+            section("history", "Riwayat Perangkat", "(perangkat yang pernah berhasil terhubung)", sections.history, canChoose, onChoose)
+            section("bonded", "Perangkat Terpasang", null, sections.bonded, canChoose, onChoose)
+            section("available", "Perangkat Tersedia", null, sections.available, canChoose, onChoose)
         }
         }
     }
@@ -259,7 +259,7 @@ private fun DiscoverySearchBar(
         )
         if (!open) {
             Text(
-                "设备名称或蓝牙地址",
+                "Nama perangkat atau alamat Bluetooth",
                 fontSize = 17.sp,
                 color = MiuixTheme.colorScheme.onSurfaceVariantSummary,
             )
@@ -277,7 +277,7 @@ private fun DiscoverySearchBar(
             )
             if (query.isEmpty()) {
                 Text(
-                    "设备名称或蓝牙地址",
+                    "Nama perangkat atau alamat Bluetooth",
                     fontSize = 17.sp,
                     color = MiuixTheme.colorScheme.onSurfaceVariantSummary,
                 )
@@ -286,7 +286,7 @@ private fun DiscoverySearchBar(
         if (query.isNotEmpty()) {
             Icon(
                 MiuixIcons.Basic.SearchCleanup,
-                contentDescription = "清除搜索",
+                contentDescription = "Hapus pencarian",
                 modifier = Modifier
                     .size(44.dp)
                     .padding(start = 8.dp, end = 16.dp)
@@ -310,7 +310,7 @@ private fun androidx.compose.foundation.lazy.LazyListScope.section(
     item(key = "${key}_heading") { DiscoverySectionHeading(title, subtitle) }
     item(key = "${key}_group") {
         if (devices.isEmpty()) {
-            EmptyCard(title = "无匹配设备", message = "", icon = WatchIcons.Search)
+            EmptyCard(title = "Tidak ada perangkat cocok", message = "", icon = WatchIcons.Search)
         } else Card(Modifier.fillMaxWidth()) {
             Column {
                 devices.forEachIndexed { index, device ->

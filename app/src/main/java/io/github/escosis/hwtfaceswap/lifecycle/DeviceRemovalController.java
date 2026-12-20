@@ -76,18 +76,18 @@ public final class DeviceRemovalController {
         try {
             List<Record> saved=records.pending();if(saved.isEmpty())return;
             record=saved.get(0);markerStarted=true;
-            publish(true,true,false,false,record.address,"正在重新核实待处理设备的系统配对状态",record.token);
+            publish(true,true,false,false,record.address,"Memverifikasi ulang status pemasangan sistem perangkat tertunda",record.token);
             String address=record.address;long token=record.token;
             queue.post(()->start(address,token,false));
         } catch(Exception e) {
-            publish(true,false,false,false,null,"无法读取待处理解除配对标记；未执行系统请求或资料清理，请重新打开应用后重试",0);
+            publish(true,false,false,false,null,"Gagal membaca penanda lepas pemasangan tertunda; belum ada permintaan sistem atau pembersihan data yang dijalankan, buka ulang aplikasi lalu coba lagi",0);
         }
     }
     /** 返回 false 表示未接受新的任务。确认本身由应用 UI 的一次 token 消费完成。 */
     public synchronized boolean request(String address,long token) {
         String mac=canonical(address);
         if(mac==null||state.pending||transport.busy())return false;
-        publish(true,true,false,false,mac,"正在保存待处理标记并停止该设备的本应用连接",token);
+        publish(true,true,false,false,mac,"Menyimpan penanda tertunda dan menghentikan koneksi aplikasi untuk perangkat ini",token);
         queue.post(()->start(mac,token,true));return true;
     }
     public void retry(){Snapshot s=state;if(s.pending&&s.address!=null)queue.post(()->start(s.address,s.token,true));}
@@ -99,11 +99,11 @@ public final class DeviceRemovalController {
         queue.post(()->{
             if(!owned(s.address,s.token))return;
             Record current=record;
-            if(current==null||current.cleanupStarted){pending(s.address,s.token,false,"清理已经开始，无法撤回解除配对；请完成系统解除配对后重新检查");return;}
+            if(current==null||current.cleanupStarted){pending(s.address,s.token,false,"Pembersihan sudah dimulai, tidak dapat membatalkan lepas pemasangan; selesaikan lepas pemasangan di sistem lalu periksa kembali");return;}
             try{records.abandon(s.address,s.token);}
-            catch(Exception e){pending(s.address,s.token,false,"撤回解除配对失败，请重试（"+code(e)+"）");return;}
+            catch(Exception e){pending(s.address,s.token,false,"Gagal membatalkan lepas pemasangan, silakan coba lagi ("+code(e)+")");return;}
             record=null;markerStarted=false;requestResult=null;++watchSerial;
-            publish(false,false,false,false,s.address,"已取消解除配对；系统配对与本应用资料均保持原状，可以重新连接",s.token);
+            publish(false,false,false,false,s.address,"Lepas pemasangan dibatalkan; pemasangan sistem dan data aplikasi tetap utuh, Anda dapat menghubungkan ulang",s.token);
         });
     }
     /** 设置页返回/活动恢复只核实，不再次提交隐藏方法。 */
@@ -112,7 +112,7 @@ public final class DeviceRemovalController {
         Snapshot s=state;if(!s.pending||s.address==null)return;
         queue.post(()->{
             if(!owned(s.address,s.token))return;
-            if(!platform.openSettings())pending(s.address,s.token,true,"无法打开系统蓝牙设置；请手动进入系统设置解除此 MAC 的配对，再点击重新检查");
+            if(!platform.openSettings())pending(s.address,s.token,true,"Gagal membuka pengaturan Bluetooth sistem; masuk ke pengaturan sistem secara manual untuk melepas pemasangan MAC ini, lalu ketuk periksa ulang");
         });
     }
     private boolean owned(String address,long token){Snapshot s=state;return s.pending&&s.token==token&&address.equals(s.address);}
@@ -120,17 +120,17 @@ public final class DeviceRemovalController {
         if(!owned(address,token))return;
         ++watchSerial;
         if(transport.busy()) {
-            if(!markerStarted)publish(false,false,false,false,address,"当前表盘操作尚未结束，未提交解除配对请求",token);
-            else pending(address,token,false,"请先结束当前表盘操作；待处理解除配对资料保持不变");
+            if(!markerStarted)publish(false,false,false,false,address,"Operasi tampilan jam saat ini belum selesai, permintaan lepas pemasangan belum dikirim",token);
+            else pending(address,token,false,"Selesaikan operasi tampilan jam saat ini terlebih dahulu; data lepas pemasangan tertunda tetap disimpan");
             return;
         }
-        publish(true,true,false,false,address,"正在核实该设备的系统配对状态",token);
+        publish(true,true,false,false,address,"Memverifikasi status pemasangan sistem perangkat ini",token);
         try {
             markerStarted=true; // commit(false) 也可能已改变 Journal 内存；不能把 record==null 当作“没有标记”。
             record=records.begin(address,token); // 返回之前须真实 commit 成功；失败不允许调用系统方法。
             transport.stopTarget(address);      // 同队列屏障，之后的旧帧/配对回调必须失效。
         } catch(Exception e) {
-            pending(address,token,false,"待处理标记或连接停止未可靠完成；未继续提交系统请求，请重试（"+code(e)+"）");return;
+            pending(address,token,false,"Penanda tertunda atau penghentian koneksi belum selesai dengan andal; permintaan sistem belum dilanjutkan, silakan coba lagi ("+code(e)+")");return;
         }
         try { platform.observe(this::event); }
         catch(RuntimeException e) { /* 监听不可用时仍可真实读取/手动重试，不能假设成功。 */ }
@@ -139,15 +139,15 @@ public final class DeviceRemovalController {
         if(unavailable(address,token,bond))return;
         if(!mayAttempt||record.attempted) {
             pending(address,token,true,record.cleanupStarted?
-                "上次清理尚未可靠完成，系统当前仍显示配对；请核实此 MAC 的系统配对后重试":
-                "系统仍显示此 MAC 已配对或正在配对；请在系统蓝牙设置解除配对，再点击重新检查");
+                "Pembersihan sebelumnya belum selesai dengan andal, sistem masih menampilkan terpasang; periksa pemasangan sistem untuk MAC ini lalu coba lagi":
+                "Sistem masih menampilkan MAC ini terpasang atau sedang memasangkan; lepas pemasangan di pengaturan Bluetooth sistem lalu ketuk periksa ulang");
             return;
         }
         try {
             // 在调用之前持久记录“已尝试”。崩溃窗口可能少执行一次，但绝不会自动重发一次。
             record=records.markAttempted(address,token);
         } catch(Exception e) {
-            pending(address,token,true,"系统请求尚未提交，尝试标记无法可靠保存；请在系统蓝牙设置处理后重新检查（"+code(e)+"）");return;
+            pending(address,token,true,"Permintaan sistem belum dikirim, penanda percobaan gagal disimpan dengan andal; tangani di pengaturan Bluetooth sistem lalu periksa ulang ("+code(e)+")");return;
         }
         try { requestResult=platform.requestRemoval(address); }
         catch(RuntimeException e){requestResult=Request.UNKNOWN;}
@@ -156,13 +156,13 @@ public final class DeviceRemovalController {
         if(bond==Bond.NONE){cleanup(address,token);return;}
         if(unavailable(address,token,bond))return;
         if(requestResult==Request.ACCEPTED) {
-            pending(address,token,false,"已向系统提交解除配对请求，尚未证实成功；正在等待真实配对状态");
+            pending(address,token,false,"Permintaan lepas pemasangan telah dikirim ke sistem, keberhasilan belum terkonfirmasi; menunggu status pemasangan sebenarnya");
             long serial=++watchSerial,started=queue.now();
             queue.delay(()->poll(address,token,serial,started),POLL_MS);
         } else {
-            String detail=requestResult==Request.UNSUPPORTED?"系统不允许本应用直接解除配对":
-                requestResult==Request.REJECTED?"系统拒绝直接解除配对请求":"无法确定系统是否接受解除配对请求";
-            pending(address,token,true,detail+"；资料尚未清除。请在系统蓝牙设置解除此 MAC 的配对后重新检查");
+            String detail=requestResult==Request.UNSUPPORTED?"Sistem tidak mengizinkan aplikasi ini melepas pemasangan secara langsung":
+                requestResult==Request.REJECTED?"Sistem menolak permintaan lepas pemasangan langsung":"Tidak dapat memastikan apakah sistem menerima permintaan lepas pemasangan";
+            pending(address,token,true,detail+"; data belum dihapus. Lepas pemasangan MAC ini di pengaturan Bluetooth sistem lalu periksa ulang");
         }
     }
     private void event(String address) {
@@ -181,27 +181,27 @@ public final class DeviceRemovalController {
         if(bond==Bond.NONE){cleanup(address,token);return;}
         if(unavailable(address,token,bond)){++watchSerial;return;}
         if(queue.now()-started>=TIMEOUT_MS) {
-            ++watchSerial;pending(address,token,true,"等待系统解除配对超时，当前仍未证实 BOND_NONE；资料尚未清除，请在系统蓝牙设置处理后重新检查");return;
+            ++watchSerial;pending(address,token,true,"Menunggu lepas pemasangan sistem habis waktu, BOND_NONE belum terkonfirmasi; data belum dihapus, tangani di pengaturan Bluetooth sistem lalu periksa ulang");return;
         }
         queue.delay(()->poll(address,token,serial,started),POLL_MS);
     }
     private Bond read(String address) {try {Bond value=platform.readBond(address);return value==null?Bond.UNKNOWN:value;}catch(RuntimeException e){return Bond.UNKNOWN;}}
     private boolean unavailable(String address,long token,Bond bond) {
-        if(bond==Bond.ADAPTER_OFF)pending(address,token,true,"系统蓝牙未开启，无法确认解除配对；资料尚未清除，请开启蓝牙后重新检查");
-        else if(bond==Bond.PERMISSION_REQUIRED)pending(address,token,true,"附近设备连接权限不可用，无法确认解除配对；资料尚未清除，请在系统应用权限中为腕镜授予附近设备权限后重新检查");
-        else if(bond==Bond.UNKNOWN)pending(address,token,true,"无法可靠读取此 MAC 的当前系统配对状态；资料尚未清除，请核实系统蓝牙设置后重新检查");
+        if(bond==Bond.ADAPTER_OFF)pending(address,token,true,"Bluetooth sistem tidak aktif, tidak dapat memastikan lepas pemasangan; data belum dihapus, aktifkan Bluetooth lalu periksa ulang");
+        else if(bond==Bond.PERMISSION_REQUIRED)pending(address,token,true,"Izin koneksi perangkat sekitar tidak tersedia, tidak dapat memastikan lepas pemasangan; data belum dihapus, berikan izin perangkat sekitar untuk WristMirror di pengaturan aplikasi lalu periksa ulang");
+        else if(bond==Bond.UNKNOWN)pending(address,token,true,"Tidak dapat membaca status MAC ini dengan andal dari sistem; data belum dihapus, periksa pengaturan Bluetooth sistem lalu periksa ulang");
         else return false;
         return true;
     }
     private void cleanup(String address,long token) {
         if(!owned(address,token))return;
-        ++watchSerial;publish(true,true,false,false,address,"系统读到未配对，正在持久清理此 MAC 的本应用资料",token);
+        ++watchSerial;publish(true,true,false,false,address,"Sistem membaca tidak terpasang, membersihkan data aplikasi untuk MAC ini secara permanen",token);
         try {
             record=records.markCleanupStarted(address,token);
             // 提交清理标记期间适配器或权限也可能变化，紧邻清理再读一次真实状态。
             Bond bond=read(address);
             if(bond!=Bond.NONE) {
-                if(!unavailable(address,token,bond))pending(address,token,true,"系统配对状态已变化，未继续清理；请核实此 MAC 后重试");
+                if(!unavailable(address,token,bond))pending(address,token,true,"Status pemasangan sistem telah berubah, pembersihan tidak dilanjutkan; periksa MAC ini lalu coba lagi");
                 return;
             }
             transport.stopTarget(address);
@@ -209,9 +209,9 @@ public final class DeviceRemovalController {
             records.removeHistory(address);
             records.finish(address,token);
             record=null;markerStarted=false;requestResult=null;
-            publish(false,false,false,true,address,"系统已确认解除配对；此设备在腕镜的账号、认证、本机身份和连接记录已清除",token);
+            publish(false,false,false,true,address,"Sistem telah memastikan lepas pemasangan; akun, autentikasi, identitas lokal, dan riwayat koneksi perangkat ini di WristMirror telah dihapus",token);
         } catch(Exception e) {
-            pending(address,token,false,"系统曾读到未配对，但本应用清理尚未可靠保存，可能已部分清理；此 MAC 仍被阻断，请重新检查并重试（"+code(e)+"）");
+            pending(address,token,false,"Sistem sempat membaca tidak terpasang, tetapi pembersihan aplikasi belum tersimpan dengan andal dan mungkin baru sebagian; MAC ini tetap diblokir, periksa ulang dan coba lagi ("+code(e)+")");
         }
     }
     private void pending(String address,long token,boolean settings,String message){if(owned(address,token))publish(true,false,settings,false,address,message,token);}

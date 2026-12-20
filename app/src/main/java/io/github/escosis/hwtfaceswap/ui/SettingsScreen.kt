@@ -61,8 +61,8 @@ internal fun SettingsScreen(
         item(key = "app_config") {
             Card(Modifier.fillMaxWidth()) {
                 SwitchPreference(
-                    title = "启动自动连接",
-                    summary = "应用启动时连接上次成功连接的手表",
+                    title = "Sambung Otomatis saat Mulai",
+                    summary = "Hubungkan jam tangan terakhir yang berhasil terhubung saat aplikasi dibuka",
                     checked = state.autoConnect,
                     enabled = !state.introductionPending,
                     onCheckedChange = { if(normalSettingsAllowed()) latestActions.setAutoConnect(it) },
@@ -74,13 +74,13 @@ internal fun SettingsScreen(
             Card(Modifier.fillMaxWidth()) {
                 if(state.introductionPending) {
                     // 直接移除普通 popup owner，避免仅 enabled=false 仍保留库内部已展开状态。
-                    BasicComponent(title = "主题", summary = "选择应用外观", enabled = false,
-                        startAction = { PreferenceIcon(R.drawable.ic_palette, "主题") })
+                    BasicComponent(title = "Tema", summary = "Pilih tampilan aplikasi", enabled = false,
+                        startAction = { PreferenceIcon(R.drawable.ic_palette, "Tema") })
                 } else OverlayDropdownPreference(
-                    title = "主题",
-                    summary = "选择应用外观",
-                    items = listOf("跟随系统", "浅色", "深色"),
-                    startAction = { PreferenceIcon(R.drawable.ic_palette, "主题") },
+                    title = "Tema",
+                    summary = "Pilih tampilan aplikasi",
+                    items = listOf("Ikuti Sistem", "Terang", "Gelap"),
+                    startAction = { PreferenceIcon(R.drawable.ic_palette, "Tema") },
                     selectedIndex = state.theme.ordinal,
                     onExpandedChange = { themeExpanded = it && normalSettingsAllowed() },
                     onSelectedIndexChange = { if(normalSettingsAllowed()) latestActions.setTheme(ThemeMode.entries[it]) },
@@ -91,16 +91,16 @@ internal fun SettingsScreen(
             Card(Modifier.fillMaxWidth()) {
                 Column {
                     SwitchPreference(
-                        title = "自动检查更新",
-                        summary = "应用启动时自动检查新版本",
+                        title = "Periksa Pembaruan Otomatis",
+                        summary = "Periksa versi baru secara otomatis saat aplikasi dibuka",
                         checked = state.autoCheckUpdate,
                         enabled = !state.introductionPending,
                         onCheckedChange = { if(normalSettingsAllowed()) latestActions.setAutoCheckUpdate(it) },
                         startAction = { PreferenceIcon(R.drawable.ic_round_autorenew) },
                     )
                     ArrowPreference(
-                        title = "检查更新",
-                        summary = state.updateMessage.ifBlank { "当前版本 ${state.appVersion}" },
+                        title = "Periksa Pembaruan",
+                        summary = state.updateMessage.ifBlank { "Versi saat ini ${state.appVersion}" },
                         startAction = { PreferenceIcon(R.drawable.ic_round_system_update_alt) },
                         enabled = !state.introductionPending && !state.checkingUpdate,
                         onClick = { if(normalSettingsAllowed() && !latestState.checkingUpdate) latestActions.checkUpdates() },
@@ -111,8 +111,8 @@ internal fun SettingsScreen(
         item(key = "logs_entry") {
             Card(Modifier.fillMaxWidth()) {
                 ArrowPreference(
-                    title = "运行日志",
-                    startAction = { PreferenceIcon(R.drawable.ic_logs, "运行日志") },
+                    title = "Log Aplikasi",
+                    startAction = { PreferenceIcon(R.drawable.ic_logs, "Log Aplikasi") },
                     enabled = !state.introductionPending,
                     onClick = { if(normalSettingsAllowed()) onNavigateToLogs() },
                 )
@@ -121,8 +121,8 @@ internal fun SettingsScreen(
         item(key = "about_entry") {
             Card(Modifier.fillMaxWidth()) {
                 ArrowPreference(
-                    title = "关于",
-                    startAction = { PreferenceIcon(R.drawable.ic_round_info, "关于") },
+                    title = "Tentang",
+                    startAction = { PreferenceIcon(R.drawable.ic_round_info, "Tentang") },
                     enabled = !state.introductionPending,
                     onClick = { if(normalSettingsAllowed()) onNavigateToAbout() },
                 )

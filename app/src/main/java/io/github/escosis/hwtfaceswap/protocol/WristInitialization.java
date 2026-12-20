@@ -12,7 +12,7 @@ public final class WristInitialization {
     private WristInitialization() {}
     public static final long OPTIONAL_WAIT_MS=1500;
     public static final String AGREEMENT_VERSION="20230508-20230508-0-0";
-    public static final String AGREEMENT_MESSAGE="腕连的此步会向手表声明接受三项协议：软件更新服务声明、设备信息管理、用户许可协议。\n\n协议版本字段为 "+AGREEMENT_VERSION+"。本应用没有取得协议全文，不会替你默认同意。只有你已在官方渠道阅读并同意相应条款时，才选择发送；否则请选择跳过。跳过不会发送 01/30，也不会清除配对或密钥。";
+    public static final String AGREEMENT_MESSAGE="Langkah ini menyatakan persetujuan tiga perjanjian ke jam tangan: Pernyataan Layanan Pembaruan Perangkat Lunak, Manajemen Informasi Perangkat, dan Perjanjian Lisensi Pengguna.\n\nField versi perjanjian adalah "+AGREEMENT_VERSION+". Aplikasi ini tidak memiliki teks lengkap perjanjian dan tidak akan menyetujuinya secara otomatis atas nama Anda. Pilih kirim hanya jika Anda sudah membaca dan menyetujui ketentuan tersebut melalui saluran resmi; jika tidak, pilih lewati. Melewati tidak akan mengirim 01/30 dan tidak akan menghapus pemasangan atau kunci.";
     public static byte[] emptyTags(int... tags)throws IOException{ByteArrayOutputStream out=new ByteArrayOutputStream();for(int tag:tags)out.write(Core.tlv(tag,new byte[0]));return out.toByteArray();}
     /** w0.k0 的 16 个空字段已含软件版本 07；产品回复为可选信息，不作为 READY 门槛。 */
     public static byte[] productRequest()throws IOException{return emptyTags(1,2,7,9,10,17,18,22,26,29,30,31,32,33,34,35);}

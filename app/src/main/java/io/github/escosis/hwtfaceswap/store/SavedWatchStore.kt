@@ -33,7 +33,7 @@ class SavedWatchStore(context: Context) {
                 val parts = line.split('\t')
                 if (parts.size != 4) continue
                 val address = canonicalAddress(parts[0]) ?: continue
-                val transport = when (parts[1]) { "BLE" -> "低功耗蓝牙"; "RFCOMM" -> "经典蓝牙"; else -> continue }
+                val transport = when (parts[1]) { "BLE" -> "Bluetooth BLE"; "RFCOMM" -> "Bluetooth Klasik"; else -> continue }
                 val connectedAt = parts[2].toLongOrNull()?.takeIf { it > 0L } ?: continue
                 val name = runCatching { String(Base64.getDecoder().decode(parts[3]), Charsets.UTF_8) }.getOrNull()?.takeIf { it.isNotBlank() && it.length <= MAX_NAME_CHARS } ?: continue
                 if (seen.add(address)) { val resolution = cachedResolution(address); add(SavedWatch(address, name, transport, connectedAt, cachedModel(address), cachedSerial(address), resolution?.first, resolution?.second)) }
@@ -53,8 +53,8 @@ class SavedWatchStore(context: Context) {
         val address = canonicalAddress(device.address) ?: throw Core.Fault("DEVICE_ADDRESS_INVALID")
         // 与所有实例及凭据存储共用锁；旧 READY 回调不能越过待处理标记重写历史。
         removals.requireUsable(address)
-        val transport = when (device.transport) { "低功耗蓝牙" -> device.transport; "经典蓝牙" -> device.transport; else -> throw Core.Fault("DEVICE_TRANSPORT_INVALID") }
-        val name = device.name.take(MAX_NAME_CHARS).ifBlank { "华为手表" }
+        val transport = when (device.transport) { "Bluetooth BLE" -> device.transport; "Bluetooth Klasik" -> device.transport; else -> throw Core.Fault("DEVICE_TRANSPORT_INVALID") }
+        val name = device.name.take(MAX_NAME_CHARS).ifBlank { "Jam Tangan Huawei" }
         val previous = devices()
         val prior = previous.firstOrNull { it.address == address }
         val saved = SavedWatch(address, name, transport, connectedAt.coerceAtLeast(1L), prior?.model,
@@ -144,7 +144,7 @@ class SavedWatchStore(context: Context) {
             append(FORMAT)
             for (watch in devices) {
                 append('\n').append(watch.address).append('\t')
-                append(if (watch.transport == "低功耗蓝牙") "BLE" else "RFCOMM").append('\t')
+                append(if (watch.transport == "Bluetooth BLE") "BLE" else "RFCOMM").append('\t')
                 append(watch.lastConnectedAt).append('\t')
                 append(Base64.getEncoder().encodeToString(watch.name.toByteArray(Charsets.UTF_8)))
             }
